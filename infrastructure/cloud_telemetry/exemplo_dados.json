@@ -1,0 +1,26 @@
+[
+  {
+    "modo": "ESTUFA_LUNAR",
+    "temperatura": 24.0,
+    "umidade_ar": 55.0,
+    "umidade_solo": 50.0,
+    "pressao": 1013.0,
+    "risco": "NORMAL"
+  },
+  {
+    "modo": "ESTUFA_LUNAR",
+    "temperatura": 36.0,
+    "umidade_ar": 55.0,
+    "umidade_solo": 50.0,
+    "pressao": 1013.0,
+    "risco": "CRITICO"
+  },
+  {
+    "modo": "BASE_REMOTA_TERRA",
+    "temperatura": 30.0,
+    "umidade_ar": 72.0,
+    "umidade_solo": 48.0,
+    "pressao": 930.0,
+    "risco": "ATENCAO"
+  }
+]

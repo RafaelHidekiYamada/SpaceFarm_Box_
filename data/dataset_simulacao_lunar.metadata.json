@@ -1,0 +1,9 @@
+{
+  "tipo": "simulacao_lunar_sintetica",
+  "seed": 42,
+  "registros": 120,
+  "gerado_em_utc": "2026-06-09T15:51:22.312830+00:00",
+  "arquivo": "dataset_simulacao_lunar.csv",
+  "sha256": "8e1c61a91cf6641f6c18464414a41fef00da90550a0138a38105424cfd6e1fe9",
+  "observacao": "Dados sintéticos; não representam medições de uma missão lunar real."
+}

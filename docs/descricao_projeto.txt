@@ -1,0 +1,172 @@
+==========================================================================
+SPACEFARM BOX — SIMULADOR DE VIABILIDADE AGRÍCOLA PLANETÁRIA
+Global Solution 2026.1 — FIAP Tecnólogo em Inteligência Artificial
+Turma de Fevereiro — 1TIAP(F-G-Y-Z)
+==========================================================================
+
+INTEGRANTES
+  Arthur Lins Ocanha       RM 570110
+  Lethícia Dias Pereira    RM 571431
+  Rafael Hideki Yamada     RM 571041
+
+--------------------------------------------------------------------------
+1. PROBLEMA
+--------------------------------------------------------------------------
+Missões espaciais de longa duração dependem inteiramente de suprimentos
+terrestres. Cultivar alimentos in situ reduz essa dependência — mas a
+viabilidade agrícola em regolito lunar real permanece pouco estudada.
+
+O conjunto de dados público usado neste projeto, com medições reais de
+crescimento vegetal em solo Apollo, foi publicado em 2022 na Communications
+Biology por Paul, Elardo e Ferl:
+256 medições de Arabidopsis thaliana cultivada em regolito Apollo 11, 12, 17
+e no simulante terrestre JSC-1A. Nenhum modelo preditivo aberto foi construído
+sobre esses dados.
+
+A lacuna foi formalmente documentada pelo workshop Plants for Space (P4S) 2024
+da NASA/ISLSWG, que declarou como prioridade: (a) análogos terrestres
+acessíveis, (b) datasets abertos padronizados, (c) modelagem preditiva.
+SpaceFarm Box endereça os três pontos.
+
+--------------------------------------------------------------------------
+2. SOLUÇÃO
+--------------------------------------------------------------------------
+SpaceFarm Box é um simulador computacional de viabilidade agrícola planetária.
+Dado um substrato lunar (Apollo 11, Apollo 12, Apollo 17 ou JSC-1A), o sistema
+prevê, dia a dia, o crescimento de Arabidopsis thaliana e classifica se —
+naquele solo — a planta atinge biomassa suficiente para consumo.
+
+Output concreto (execução real):
+
+  python apps/cli/simular_cultivo_espacial.py --substrato APOLLO_17 --dias 20
+
+Retorna JSON com:
+  - diametro_roseta_previsto_mm: previsão por dia (modelo RF, R²=0.75)
+  - crescimento_relativo_controle_pct: crescimento vs. JSC-1A no mesmo dia
+  - rotulo_viabilidade: VIAVEL / NAO_VIAVEL (threshold 60% vs. controle)
+  - probabilidade_viabilidade: saída do classificador (Árvore F1=0.87)
+  - composicao_substrato: 11 óxidos geoquímicos do regolito
+  - metricas_modelo: R², F1, limitações declaradas
+
+--------------------------------------------------------------------------
+3. ARQUITETURA INTEGRADA — 9 DISCIPLINAS EM UM PIPELINE COESO
+--------------------------------------------------------------------------
+
+[AICSS — ESP32]
+  Câmara de simulação física com:
+  - 2 sensores: DHT22 (temperatura/umidade) + BME280 (pressão/temperatura)
+  - 2 atuadores: relé aquecedor + relé umidificador (+ relé LED de alerta)
+  - Redundância: se DHT22 falha, BME280 assume automaticamente
+  - 3 níveis de alerta: NORMAL / ATENÇÃO / CRÍTICO por histerese
+  - Controle temporal: millis() com intervalo configurável por serial
+  - Entrada: leitura serial para ajuste de limiares em tempo de execução
+  - Plataforma: ESP32 físico ou Wokwi + VSCode + PlatformIO
+
+[Python]
+  simular_cultivo_espacial.py: contrato JSON com guardrails explícitos
+  (rejeita substratos fora do conjunto treinado, dias > 20, espécies não
+  validadas). src/spacefarm_box/agricultura.py: modelo embarcado com metadados
+  de proveniência SHA-256 para rastreabilidade científica.
+
+[Machine Learning]
+  Algoritmo: Árvore de Decisão (scikit-learn)
+  Métrica: F1=0.87 (classificação binária VIAVEL/NAO_VIAVEL)
+  Validação: GroupKFold(n_splits=4) por placa — Leave-One-Plate-Out
+  Features: óxidos geoquímicos + dia + hidrofobicidade do substrato
+  Feature proibida: diametro_roseta_mm (data leakage — é o que gera o rótulo)
+  Rótulo: VIAVEL se crescimento_relativo_vs_JSC1A_mesmo_dia > 60%
+  No LOPO, a referência JSC1A é calculada somente com as placas de treino.
+
+[Redes Neurais]
+  Algoritmo: MLPClassifier (scikit-learn)
+  Métrica: F1=0.81
+  Regularização: EarlyStopping aplicado
+  Validação: mesma estratégia LOPO — GroupKFold por placa
+
+[Cognitive Data Science — Oracle]
+  5 tabelas relacionais com PK/FK completas:
+    SUBSTRATO → EXPERIMENTO ← PLANTA → MEDICAO → PREDICAO_ML
+  DDL: CREATE TABLE com tipos adequados e constraints
+  DML: INSERT INTO com dados reais de Paul et al. 2022
+  Diferencial: spacefarm_oracle.py com oracledb thin mode
+    - 5 consultas SQL com JOIN multitabela
+    - Relatório agregado de viabilidade por substrato
+    - Saída ASCII formatada no terminal
+  Testes: 30 pytest via unittest.mock (0 failed)
+
+[Cloud AWS]
+  Pipeline: S3 → Lambda → RDS MySQL + CloudWatch
+    - S3: recebe JSON de simulação (output do simular_cultivo_espacial.py)
+    - Lambda (Python 3.11): parseia, valida, insere no RDS
+    - Idempotência: UNIQUE(arquivo_s3) evita duplicatas em reprocessamento
+    - RDS MySQL: tabela simulacao com histórico de todas as predições
+    - CloudWatch: captura logs automáticos de cada execução do Lambda
+  Testes: 32 pytest via unittest.mock (0 failed)
+
+[Cognitive Security]
+  Etapa 1 — OSINT com NASA DONKI API:
+    - 41 eventos solares reais coletados automaticamente via requests
+    - Evento M3.9 confirmado em 07/05/2021 (coincide com experimento Paul et al.)
+    - Dados organizados em DataFrame, análise de frequência por tipo
+    - SHA-256 do dataset de eventos gerado e registrado
+  Etapa 3 — Criptografia aplicada:
+    - AES-256-GCM: cifragem/decifragem de payloads de simulação
+    - RSA-2048-PSS: assinatura e verificação de integridade dos resultados
+    - SHA-256: verificação de adulteração com demonstração de tampering
+  Testes: 39+41 pytest (0 failed)
+
+[Statistical Computing]
+  Análise descritiva dos 11 óxidos (SiO₂, FeO, Al₂O₃, TiO₂, MgO...)
+  Notas metodológicas explícitas:
+    - SiO₂: 67.5% de dados ausentes (limitação reportada)
+    - FeO: 22.8% de dados ausentes
+  Tabelas corrigidas: estatísticas descritivas reais de FeO (não frequências)
+  PDF de 9 páginas com cover page, tabelas side-by-side e visualizações R
+
+[Rastreabilidade Científica]
+  SHA-256 de todos os artefatos (dataset CSV, modelos .pkl, outputs JSON)
+  registrado em proveniencia.json. pytest valida a cadeia a cada commit.
+  Princípio: qualquer pesquisador pode verificar que o modelo treinado
+  corresponde exatamente aos dados publicados na Communications Biology.
+
+--------------------------------------------------------------------------
+4. DIFERENCIAL CIENTÍFICO
+--------------------------------------------------------------------------
+Dado real e raro:
+  256 medições de Arabidopsis em regolito Apollo real (amostras lunares
+  10084, 12070, 70051 — material coletado nas missões Apollo 11, 12 e 17).
+  Não é dataset sintético, não é simulante computacional.
+
+Análogo do NASA LEAF:
+  O experimento NASA LEAF (primeiras plantas cultivadas na superfície lunar)
+  foi remarcado para Artemis IV (~2028). SpaceFarm Box é o análogo terrestre
+  construído sobre os mesmos dados que fundamentaram as hipóteses da missão.
+  Quando os dados do LEAF chegarem, precisarão de um modelo terrestre para
+  comparação — este modelo.
+
+Honestidade metodológica (diferencial de maturidade científica):
+  R²=-0.21 no Apollo 17 está declarado no relatório e atribuído ao alto
+  desvio padrão (σ=5.2mm, n=4 repetições). Esconder isso seria desonestidade;
+  declarar é maturidade científica.
+
+Limites declarados no contrato da API:
+  - Modelo treinado em habitat terrestre controlado (gravidade terrestre)
+  - Não cobre microgravidade, radiação cósmica nem pressão subatmosférica
+  - Base de 4 substratos: generalização extrapolada requer cautela
+  - Espécie validada: Arabidopsis thaliana (Col-0) apenas
+
+--------------------------------------------------------------------------
+5. REFERÊNCIA PRINCIPAL
+--------------------------------------------------------------------------
+Paul, A.-L.; Elardo, S. M.; Ferl, R. J. (2022). Plants grown in Apollo lunar
+regolith present stress-associated transcriptomes that inform prospects for
+lunar exploration. Communications Biology, 5, 382.
+doi: 10.1038/s42003-022-03334-8
+
+OSINT: NASA DONKI API — https://kauai.ccmc.gsfc.nasa.gov/DONKI/
+NASA P4S Workshop 2024 — NASA/ISLSWG Plants for Space Initiative
+NASA Artemis Program — https://www.nasa.gov/artemis
+
+==========================================================================
+FIM DO DOCUMENTO
+==========================================================================

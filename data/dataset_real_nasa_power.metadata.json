@@ -1,0 +1,18 @@
+{
+  "fonte": "NASA POWER Daily API",
+  "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M%2CRH2M%2CPS%2CPRECTOTCORR&community=AG&longitude=-46.5333&latitude=-23.4538&start=20250101&end=20251231&format=JSON",
+  "latitude": -23.4538,
+  "longitude": -46.5333,
+  "periodo_inicio": "20250101",
+  "periodo_fim": "20251231",
+  "parametros": [
+    "T2M",
+    "RH2M",
+    "PS",
+    "PRECTOTCORR"
+  ],
+  "registros": 365,
+  "gerado_em_utc": "2026-06-09T15:51:23.999033+00:00",
+  "arquivo": "dataset_real_nasa_power.csv",
+  "sha256": "dcda66cba9603e84987dbaf89d32ec5ea9a0bbfcea2e3870515f714d96b57cc4"
+}

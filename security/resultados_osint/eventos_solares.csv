@@ -1,0 +1,42 @@
+data,tipo,intensidade,descricao,fonte
+2021-05-07,FLR,B6.0,Explosão solar — loc: N17E86,NASA_DONKI
+2021-05-07,FLR,M3.9,Explosão solar — loc: N17E78,NASA_DONKI
+2021-05-09,FLR,C4.0,Explosão solar — loc: N18E49,NASA_DONKI
+2021-05-14,FLR,B4.9,Explosão solar — loc: S22W00,NASA_DONKI
+2021-05-19,FLR,B1.2,Explosão solar — loc: N18W79,NASA_DONKI
+2021-05-19,FLR,B1.3,Explosão solar — loc: N18W89,NASA_DONKI
+2021-05-21,FLR,B3.8,Explosão solar — loc: N16E90,NASA_DONKI
+2021-05-22,FLR,M1.1,Explosão solar — loc: N20E18,NASA_DONKI
+2021-05-22,FLR,M1.4,Explosão solar — loc: N20E15,NASA_DONKI
+2021-05-22,FLR,C6.0,Explosão solar — loc: N20E20,NASA_DONKI
+2021-05-22,FLR,C3.2,Explosão solar — loc: N20E18,NASA_DONKI
+2021-05-23,FLR,C2.4,Explosão solar — loc: N21E8,NASA_DONKI
+2021-05-23,FLR,M1.1,Explosão solar — loc: N21E07,NASA_DONKI
+2021-05-23,FLR,C2.2,Explosão solar — loc: N21E04,NASA_DONKI
+2021-05-24,FLR,B4.8,Explosão solar — loc: N20W03,NASA_DONKI
+2021-05-28,FLR,C9.4,Explosão solar — loc: N19W68,NASA_DONKI
+2021-05-29,SEP,N/A,Partículas energéticas — instrumentos: GOES-P: SEISS >10 MeV,NASA_DONKI
+2021-06-23,FLR,C3.4,Explosão solar — loc: N14E89,NASA_DONKI
+2021-06-25,FLR,C6.0,Explosão solar — loc: N21W77,NASA_DONKI
+2021-06-25,FLR,C1.7,Explosão solar — loc: N22W83,NASA_DONKI
+2021-07-03,FLR,M1.0,Explosão solar — loc: N23W82,NASA_DONKI
+2021-07-03,FLR,M2.7,Explosão solar — loc: N23W78,NASA_DONKI
+2021-07-03,FLR,C5.7,Explosão solar — loc: N23W75,NASA_DONKI
+2021-07-03,FLR,X1.5,Explosão solar — loc: N23W80,NASA_DONKI
+2021-07-04,FLR,M1.5,Explosão solar — loc: N22W88,NASA_DONKI
+2021-07-05,FLR,B5.3,Explosão solar — loc: N23W110,NASA_DONKI
+2021-07-05,FLR,B5.7,Explosão solar — loc: N28W93,NASA_DONKI
+2021-07-07,FLR,B7.1,Explosão solar — loc: N17W50,NASA_DONKI
+2021-07-09,FLR,C4.7,Explosão solar — loc: N27W98,NASA_DONKI
+2021-07-09,SEP,N/A,Partículas energéticas — instrumentos: MODEL: REleASE:SOHO/EPHIN 15.8-39.8 MeV,NASA_DONKI
+2021-07-09,FLR,C6.0,Explosão solar — loc: N27W95,NASA_DONKI
+2021-07-09,FLR,C7.0,Explosão solar — loc: N27W96,NASA_DONKI
+2021-07-10,FLR,B2.9,Explosão solar — loc: N27W104,NASA_DONKI
+2021-07-10,FLR,B1.6,Explosão solar — loc: N27W108,NASA_DONKI
+2021-07-20,FLR,B5.4,Explosão solar — loc: N27E63,NASA_DONKI
+2021-07-23,FLR,C4.3,Explosão solar — loc: S16E52,NASA_DONKI
+2021-07-25,FLR,B2.5,Explosão solar — loc: N20W26,NASA_DONKI
+2021-07-26,FLR,B2.2,Explosão solar — loc: S30E00,NASA_DONKI
+2021-07-27,FLR,B1.9,Explosão solar — loc: S15E25,NASA_DONKI
+2021-07-28,FLR,B6.9,Explosão solar — loc: N24W37,NASA_DONKI
+2021-07-31,FLR,B2.4,Explosão solar — loc: S20W45,NASA_DONKI

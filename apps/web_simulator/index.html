@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="SpaceFarm Box, simulador imersivo de agricultura espacial inteligente."
+  >
+  <title>SpaceFarm Box | Mission Control</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="space-haze" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="SpaceFarm Box">
+        <span class="brand-mark" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span>
+          <strong>SPACEFARM</strong>
+          <small>BOX / AGRICULTURAL SYSTEMS</small>
+        </span>
+      </a>
+
+      <div class="mission-identity">
+        <span class="eyebrow">MISSÃO ATIVA</span>
+        <strong id="missionName">ARTEMIS BIOHAB-01</strong>
+        <span class="signal"><i></i> LINK ESTÁVEL</span>
+      </div>
+
+      <div class="top-actions">
+        <div class="utc-clock">
+          <span>MISSION ELAPSED TIME</span>
+          <strong id="missionClock">011:08:42:16</strong>
+        </div>
+        <button class="icon-button" id="soundToggle" type="button" aria-label="Alternar som">
+          <span class="sound-icon" aria-hidden="true"></span>
+        </button>
+        <button class="operator-chip" type="button">
+          <span class="operator-avatar">RY</span>
+          <span><small>OPERADOR</small><strong>RAFAEL Y.</strong></span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="side-rail" aria-label="Navegação principal">
+      <nav>
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-icon grid-icon" aria-hidden="true"></span>
+          <span>Visão geral</span>
+        </button>
+        <button class="nav-item" data-view="cultivation" type="button">
+          <span class="nav-icon leaf-icon" aria-hidden="true"></span>
+          <span>Cultivo</span>
+        </button>
+        <button class="nav-item" data-view="control" type="button">
+          <span class="nav-icon pulse-icon" aria-hidden="true"></span>
+          <span>Mission Control</span>
+        </button>
+        <button class="nav-item" data-view="reports" type="button">
+          <span class="nav-icon logs-icon" aria-hidden="true"></span>
+          <span>Relatorios</span>
+        </button>
+        <button class="nav-item" data-view="research" type="button">
+          <span class="nav-icon flask-icon" aria-hidden="true"></span>
+          <span>Pesquisa</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <button class="nav-item" id="openAiRail" type="button">
+          <span class="nav-icon ai-icon" aria-hidden="true"></span>
+          <span>Luna AI</span>
+        </button>
+        <div class="system-health" title="Todos os sistemas essenciais operacionais">
+          <span class="health-ring"><i></i></span>
+          <span><strong>98.7%</strong><small>SYSTEM HEALTH</small></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section class="view active" id="view-overview" aria-labelledby="overviewTitle">
+        <div class="view-heading">
+          <div>
+            <span class="eyebrow">ORBITAL AGRICULTURE COMMAND</span>
+            <h1 id="overviewTitle">Controle da colônia agrícola</h1>
+          </div>
+          <div class="heading-actions">
+            <span class="data-badge"><i></i> TELEMETRIA AO VIVO</span>
+            <button class="secondary-button" id="openSeedFromHero" type="button">
+              Configurar cultivo
+            </button>
+          </div>
+        </div>
+
+        <div class="environment-switcher" role="tablist" aria-label="Ambiente espacial">
+          <button class="environment-chip active" data-environment="moon" type="button">
+            <span class="env-orb moon-mini"></span>
+            <span><strong>Lua</strong><small>Modelo ativo</small></span>
+          </button>
+          <button class="environment-chip" data-environment="mars" type="button">
+            <span class="env-orb mars-mini"></span>
+            <span><strong>Marte</strong><small>Simulação</small></span>
+          </button>
+          <button class="environment-chip" data-environment="iss" type="button">
+            <span class="env-orb iss-mini"></span>
+            <span><strong>Estação</strong><small>Órbita baixa</small></span>
+          </button>
+          <button class="environment-chip" data-environment="europa" type="button">
+            <span class="env-orb europa-mini"></span>
+            <span><strong>Europa</strong><small>Conceitual</small></span>
+          </button>
+          <button class="environment-chip" data-environment="gateway" type="button">
+            <span class="env-orb gateway-mini"></span>
+            <span><strong>Gateway</strong><small>Órbita lunar</small></span>
+          </button>
+        </div>
+
+        <div class="overview-grid">
+          <article class="planet-console glass-panel">
+            <div class="panel-corners" aria-hidden="true"></div>
+            <div class="console-header">
+              <div>
+                <span class="eyebrow">DESTINO / SETOR</span>
+                <h2 id="environmentTitle">LUA <small>POLO SUL</small></h2>
+              </div>
+              <div class="console-tools">
+                <button class="tool-button" id="zoomOut" type="button" aria-label="Reduzir planeta">−</button>
+                <span id="zoomValue">100%</span>
+                <button class="tool-button" id="zoomIn" type="button" aria-label="Ampliar planeta">+</button>
+                <button class="tool-button wide" id="resetPlanet" type="button">RECENTRAR</button>
+                <button class="tool-button wide map-toggle" id="toggleSolarMap" type="button">MAPA ORBITAL</button>
+              </div>
+            </div>
+
+            <div class="planet-stage" id="planetStage">
+              <div class="orbit orbit-one" aria-hidden="true"></div>
+              <div class="orbit orbit-two" aria-hidden="true"></div>
+              <div class="coordinate-grid" aria-hidden="true"></div>
+              <div class="planet-glow" aria-hidden="true"></div>
+
+              <div class="solar-map" id="solarMap" aria-label="Mapa orbital interativo">
+                <span class="solar-sun"><i></i></span>
+                <span class="solar-orbit orbit-earth"></span>
+                <span class="solar-orbit orbit-mars"></span>
+                <span class="solar-orbit orbit-jupiter"></span>
+
+                <button class="solar-node earth-node" data-environment="iss" type="button">
+                  <span class="node-planet earth"></span>
+                  <strong>TERRA / ISS</strong>
+                  <small>0.00 AU</small>
+                </button>
+                <button class="solar-node moon-node" data-environment="moon" type="button">
+                  <span class="node-planet moon-node-planet"></span>
+                  <strong>LUA</strong>
+                  <small>384.400 KM</small>
+                </button>
+                <button class="solar-node gateway-node" data-environment="gateway" type="button">
+                  <span class="node-planet gateway-node-planet"></span>
+                  <strong>GATEWAY</strong>
+                  <small>NRHO</small>
+                </button>
+                <button class="solar-node mars-node" data-environment="mars" type="button">
+                  <span class="node-planet mars-node-planet"></span>
+                  <strong>MARTE</strong>
+                  <small>1.52 AU</small>
+                </button>
+                <button class="solar-node europa-node" data-environment="europa" type="button">
+                  <span class="node-planet europa-node-planet"></span>
+                  <strong>EUROPA</strong>
+                  <small>JÚPITER / 5.2 AU</small>
+                </button>
+              </div>
+
+              <div class="planet-webgl moon" id="planetViewport">
+                <canvas
+                  class="planet-canvas"
+                  id="planetCanvas"
+                  aria-label="Lua 3D interativa. Arraste para girar e use a roda para ampliar."
+                  tabindex="0"
+                ></canvas>
+                <div class="planet-loading" id="planetLoading">
+                  <span></span>
+                  CARREGANDO GEMEO DIGITAL
+                </div>
+                <div class="planet-depth-vignette" aria-hidden="true"></div>
+                <div class="planet-scan"></div>
+                <div class="hotspot-layer" id="hotspotLayer"></div>
+              </div>
+
+              <div class="drag-hint" id="dragHint">
+                <span class="drag-mouse" aria-hidden="true"></span>
+                ARRASTE PARA EXPLORAR
+              </div>
+
+              <div class="region-card" id="regionCard">
+                <span class="eyebrow">REGIÃO SELECIONADA</span>
+                <strong id="regionName">Shackleton Rim</strong>
+                <div class="region-meta">
+                  <span><small>ILUMINAÇÃO</small><b id="regionLight">82%</b></span>
+                  <span><small>GELO EST.</small><b id="regionWater">Alto</b></span>
+                  <span><small>RISCO</small><b id="regionRisk">Baixo</b></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="environment-facts">
+              <div><span>GRAVIDADE</span><strong id="gravityValue">0.165 g</strong></div>
+              <div><span>TEMP. EXTERNA</span><strong id="externalTempValue">−173 / 127 °C</strong></div>
+              <div><span>RADIAÇÃO</span><strong id="radiationValue">1.30 mSv/d</strong></div>
+              <div><span>PRESSÃO EXTERNA</span><strong id="externalPressureValue">Quase vácuo</strong></div>
+              <div><span>RECURSOS</span><strong id="resourceValue">Gelo / regolito</strong></div>
+            </div>
+          </article>
+
+          <aside class="telemetry-stack">
+            <article class="telemetry-panel glass-panel">
+              <div class="section-title">
+                <div>
+                  <span class="eyebrow">BOX SF-01</span>
+                  <h2>Habitat em tempo real</h2>
+                </div>
+                <span class="live-pulse" id="telemetryLiveBadge"><i></i> MODELO</span>
+              </div>
+
+              <div class="telemetry-source-bar">
+                <span>
+                  <small>ORIGEM</small>
+                  <strong id="telemetrySourceBadge">MODELO FISICO / CORE 2.0</strong>
+                </span>
+                <span>
+                  <small>ULTIMA ATUALIZACAO</small>
+                  <strong id="espLastUpdate">SIMULACAO LOCAL</strong>
+                </span>
+                <button id="connectEsp32" type="button">CONECTAR ESP32</button>
+              </div>
+
+              <div class="primary-gauges">
+                <div class="radial-gauge" style="--value: 68; --accent: #55f5a3">
+                  <div><strong id="healthValue">98</strong><span>%</span></div>
+                  <small>SAÚDE</small>
+                </div>
+                <div class="radial-gauge compact" style="--value: 76; --accent: #62c8ff">
+                  <div><strong id="growthGaugeValue">76</strong><span>%</span></div>
+                  <small>CRESCIMENTO</small>
+                </div>
+              </div>
+
+              <div class="telemetry-grid">
+                <div class="metric-card">
+                  <span class="metric-symbol temperature-symbol"></span>
+                  <span><small>TEMPERATURA</small><strong id="tempValue">23.8 °C</strong></span>
+                  <i class="metric-trend positive">+0.2</i>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-symbol humidity-symbol"></span>
+                  <span><small>UMIDADE</small><strong id="humidityValue">61.4%</strong></span>
+                  <i class="metric-trend">ESTÁVEL</i>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-symbol light-symbol"></span>
+                  <span><small>PPFD / LUZ PAR</small><strong id="lightValue">180 umol/m2/s</strong></span>
+                  <i class="metric-trend positive" id="lightProvenance">MODELADO</i>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-symbol ph-symbol">hPa</span>
+                  <span><small>PRESSÃO INTERNA</small><strong id="pressureValue">1008 hPa</strong></span>
+                  <i class="metric-trend">GUARDRAIL</i>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-symbol water-symbol"></span>
+                  <span><small>RESERVATÓRIO</small><strong id="waterValue">78.2%</strong></span>
+                  <i class="metric-trend negative">−1.1</i>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-symbol co2-symbol">CO₂</span>
+                  <span><small>CO2 INTERNO</small><strong id="co2Value">1000 ppm</strong></span>
+                  <i class="metric-trend" id="co2Provenance">MODELADO</i>
+                </div>
+              </div>
+
+              <div class="derived-metrics" aria-label="Variaveis agronomicas e derivadas">
+                <span><small>SOLO</small><strong id="soilMoistureValue">56%</strong><i id="soilProvenance">MODELO</i></span>
+                <span><small>VPD</small><strong id="vpdValue">0,84 kPa</strong><i>DERIVADO</i></span>
+                <span><small>RADIACAO INTERNA</small><strong id="internalRadiationValue">0,072 mSv/d</strong><i id="radiationProvenance">MODELO</i></span>
+                <span><small>pH</small><strong id="phValue">5,70</strong><i id="phProvenance">MODELO</i></span>
+                <span><small>EC</small><strong id="ecValue">1,20 mS/cm</strong><i id="ecProvenance">MODELO</i></span>
+                <span><small>DLI</small><strong id="dliValue">10,37 mol/m2/d</strong><i>DERIVADO</i></span>
+              </div>
+
+              <div class="gas-balance">
+                <div class="gas-heading">
+                  <span>BALANÇO BIORREGENERATIVO ESTIMADO</span>
+                  <strong id="oxygenValue">20,90% O2</strong>
+                </div>
+                <div class="gas-track"><i id="gasTrackFill"></i></div>
+                <div class="gas-labels"><span>CO₂ MODELADO</span><span>O₂ MODELADO</span></div>
+              </div>
+            </article>
+
+            <article class="alert-card glass-panel" id="activeAlert">
+              <div class="alert-icon"><i></i></div>
+              <div>
+                <span class="eyebrow">LUNA AI / INSIGHT 04</span>
+                <strong id="alertTitle">Irrigação otimizada</strong>
+                <p id="alertText">Antecipar ciclo hídrico em 18 min reduz o estresse previsto em 7%.</p>
+              </div>
+              <button id="openAiFromAlert" type="button" aria-label="Abrir Luna AI">ANALISAR</button>
+            </article>
+          </aside>
+        </div>
+
+        <div class="lower-dashboard">
+          <article class="growth-panel glass-panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">CICLO ATIVO / <span id="activeCropLabel">ALFACE ORBITAL</span></span>
+                <h2>Desenvolvimento do cultivo</h2>
+              </div>
+              <div class="growth-delta"><span>REAL VS. PREVISTO</span><strong id="growthDelta">+2.4%</strong></div>
+            </div>
+
+            <div class="growth-body">
+              <div class="plant-3d-viewport" id="plantHologram">
+                <canvas
+                  id="plant3dCanvas"
+                  class="plant-3d-canvas"
+                  aria-label="Gemeo digital 3D do desenvolvimento da planta"
+                ></canvas>
+                <span class="plant-3d-badge" id="plantModelBadge"><i></i> MODELO APOLLO 17 / 70051</span>
+                <span class="plant-anatomy-label label-canopy">DOSSEL / BIOMASSA</span>
+                <span class="plant-anatomy-label label-root">ZONA RADICULAR</span>
+                <span class="plant-growth-metric" id="plantGrowthMetric">
+                  <small>DIAMETRO PREVISTO</small>
+                  <strong>4,75 mm</strong>
+                </span>
+                <span class="plant-stage-floor" aria-hidden="true"></span>
+              </div>
+
+              <div class="growth-chart-wrap">
+                <div class="cycle-time">
+                  <span>TEMPO DESDE O PLANTIO</span>
+                  <strong><b id="cycleDays">11</b><small>DIAS</small></strong>
+                  <strong><b id="cycleHours">08</b><small>HORAS</small></strong>
+                  <strong><b id="cycleMinutes">42</b><small>MIN</small></strong>
+                  <strong><b id="cycleSeconds">00</b><small>SEG</small></strong>
+                </div>
+                <canvas id="growthChart" width="720" height="220" aria-label="Gráfico de crescimento"></canvas>
+                <div class="chart-legend">
+                  <span><i class="actual-line"></i> <b id="actualLegend">Média observada</b></span>
+                  <span><i class="predicted-line"></i> <b id="predictedLegend">Modelo RF</b></span>
+                  <strong id="harvestEstimate">COLHEITA EM 17 DIAS</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-timeline">
+              <div class="stage complete"><i></i><span><small id="stageRange0">DIA 00–01</small><b id="stageName0">Plantio / Imbibição</b></span></div>
+              <div class="stage active"><i></i><span><small id="stageRange1">DIA 02–03</small><b id="stageName1">Germinação</b></span></div>
+              <div class="stage"><i></i><span><small id="stageRange2">DIA 04–14</small><b id="stageName2">Expansão foliar</b></span></div>
+              <div class="stage"><i></i><span><small id="stageRange3">DIA 15–20</small><b id="stageName3">Roseta / estresse</b></span></div>
+            </div>
+
+            <div class="simulation-speed" aria-label="Velocidade da simulação">
+              <span>FLUXO TEMPORAL</span>
+              <button class="active" data-simulation-speed="1" type="button">1X</button>
+              <button data-simulation-speed="4" type="button">4X</button>
+              <button data-simulation-speed="12" type="button">12X</button>
+              <small id="simulationRateLabel">1 dia simulado a cada 5,6 s</small>
+            </div>
+
+            <div class="simulation-controls">
+              <button class="tool-button" id="prevDay" type="button">− 1 DIA</button>
+              <input id="dayRange" type="range" min="0" max="28" step="0.001" value="11" aria-label="Dia do cultivo">
+              <button class="primary-button" id="playSimulation" type="button">
+                <span class="play-symbol"></span>
+                EVOLUIR MISSÃO
+              </button>
+              <button class="tool-button" id="nextDay" type="button">+ 1 DIA</button>
+            </div>
+          </article>
+
+          <article class="mission-summary glass-panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">STATUS DA MISSÃO</span>
+                <h2>BioHab-01</h2>
+              </div>
+              <span class="mission-grade">A+</span>
+            </div>
+
+            <div class="mission-crew">
+              <div class="module-visual">
+                <span class="module-core"></span>
+                <span class="module-wing left"></span>
+                <span class="module-wing right"></span>
+                <span class="module-signal"></span>
+              </div>
+              <div>
+                <small>MÓDULOS OPERACIONAIS</small>
+                <strong>06 / 06</strong>
+                <span>Zero falhas críticas</span>
+              </div>
+            </div>
+
+            <div class="mission-stats">
+              <div><span>PRODUTIVIDADE</span><strong>104.2%</strong><i>+5.8%</i></div>
+              <div><span>ÁGUA RECICLADA</span><strong>94.7%</strong><i>+1.2%</i></div>
+              <div><span>ENERGIA / KG</span><strong>8.4 kWh</strong><i>−3.1%</i></div>
+            </div>
+
+            <div class="achievement-unlock">
+              <span class="achievement-medal"><i></i></span>
+              <div><small>CONQUISTA DESBLOQUEADA</small><strong>Primeira Folha Lunar</strong></div>
+              <span>+250 XP</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-cultivation" aria-labelledby="cultivationTitle">
+        <div class="view-heading">
+          <div>
+            <span class="eyebrow">BIOLOGICAL PAYLOAD CONFIGURATOR</span>
+            <h1 id="cultivationTitle">Módulo de plantio inteligente</h1>
+          </div>
+          <div class="heading-actions">
+            <span class="data-badge conceptual">DADOS ESTIMADOS</span>
+            <button class="primary-button" id="startMissionButton" type="button">INICIAR NOVO CICLO</button>
+          </div>
+        </div>
+
+        <div class="cultivation-layout">
+          <article class="seed-catalog glass-panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">SEED VAULT / 08 CULTURAS</span>
+                <h2>Selecione a carga biológica</h2>
+              </div>
+              <div class="catalog-filter">
+                <button class="filter-chip active" data-filter="all" type="button">TODAS</button>
+                <button class="filter-chip" data-filter="fast" type="button">RÁPIDAS</button>
+                <button class="filter-chip" data-filter="research" type="button">PESQUISA</button>
+              </div>
+            </div>
+            <div class="crop-grid" id="cropGrid"></div>
+          </article>
+
+          <aside class="crop-config glass-panel">
+            <div class="crop-hero">
+              <div class="crop-orbit">
+                <span class="crop-illustration lettuce" id="cropIllustration"></span>
+              </div>
+              <span class="model-badge" id="cropModelBadge">MODELO ESTIMADO</span>
+              <h2 id="selectedCropName">Alface Orbital</h2>
+              <p id="selectedCropScientific">Lactuca sativa</p>
+            </div>
+
+            <div class="crop-specs">
+              <div><span>GERMINAÇÃO</span><strong id="cropGermination">2–4 dias</strong></div>
+              <div><span>CICLO</span><strong id="cropCycle">28 dias</strong></div>
+              <div><span>ÁGUA / DIA</span><strong id="cropWater">0.42 L</strong></div>
+              <div><span>TEMP. IDEAL</span><strong id="cropTemp">20–24 °C</strong></div>
+            </div>
+
+            <div class="compatibility">
+              <div class="compatibility-header">
+                <span>COMPATIBILIDADE COM <b id="compatEnvironment">LUA</b></span>
+                <strong id="compatValue">91%</strong>
+              </div>
+              <div class="compatibility-track"><i id="compatFill"></i></div>
+              <p id="compatReason">Alta eficiência em ciclos curtos e ambiente totalmente controlado.</p>
+            </div>
+
+            <div class="success-projection">
+              <span id="projectionLabel">SUCESSO PREVISTO</span>
+              <div class="projection-value"><strong id="successValue">94.6%</strong><small id="projectionMeta">CONFIANÇA SIMULADA</small></div>
+              <canvas id="successChart" width="360" height="90"></canvas>
+            </div>
+
+            <button class="primary-button full" id="applyCropButton" type="button">
+              APLICAR À SPACEFARM BOX
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-control" aria-labelledby="controlTitle">
+        <div class="view-heading">
+          <div>
+            <span class="eyebrow">SPACEFARM MISSION OPERATIONS</span>
+            <h1 id="controlTitle">Centro de Controle</h1>
+          </div>
+          <div class="heading-actions">
+            <span class="data-badge"><i></i> 06 MÓDULOS ONLINE</span>
+            <button class="secondary-button" id="generateReport" type="button">GERAR RELATÓRIO</button>
+          </div>
+        </div>
+
+        <div class="control-kpis">
+          <article class="kpi-card glass-panel">
+            <span>VARIAVEIS AVALIADAS</span><strong id="controlAvailabilityValue">10 / 10</strong><i id="controlSourceLabel">Modelo fisico</i>
+            <div class="spark-bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+          </article>
+          <article class="kpi-card glass-panel">
+            <span>BIOMASSA MEDIDA</span><strong id="controlBiomassValue">N/D</strong><i>Sem balanca no hardware</i>
+            <div class="spark-bars cyan"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+          </article>
+          <article class="kpi-card glass-panel">
+            <span>AGUA RECUPERADA</span><strong id="controlWaterRecoveryValue">82,0%</strong><i>Modelo do loop interno</i>
+            <div class="spark-bars blue"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+          </article>
+          <article class="kpi-card glass-panel warning">
+            <span>ACOES RECOMENDADAS</span><strong id="controlAlertValue">00</strong><i id="controlRiskLabel">Risco normal</i>
+            <div class="spark-bars amber"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+          </article>
+        </div>
+
+        <div class="control-grid">
+          <article class="systems-chart glass-panel">
+            <div class="section-title">
+              <div><span class="eyebrow">ENVIRONMENTAL TREND / SESSAO</span><h2>Historico adquirido do habitat</h2></div>
+              <div class="chart-tabs">
+                <button class="active" data-chart-metric="temperature" type="button">TEMP</button>
+                <button data-chart-metric="humidity" type="button">UMIDADE</button>
+                <button data-chart-metric="oxygen" type="button">O₂</button>
+              </div>
+            </div>
+            <canvas id="missionChart" width="980" height="330"></canvas>
+          </article>
+
+          <article class="alerts-feed glass-panel">
+            <div class="section-title">
+              <div><span class="eyebrow">PREDICTIVE WATCH</span><h2>Alertas e ações</h2></div>
+              <span class="feed-count">04</span>
+            </div>
+            <div class="feed-list">
+              <button class="feed-item attention" type="button">
+                <i></i><span><small>EM 46 MIN</small><strong>Queda hídrica prevista</strong><p>Módulo SF-03 / Trigo</p></span><b>ANALISAR</b>
+              </button>
+              <button class="feed-item info" type="button">
+                <i></i><span><small>EM 2H 18M</small><strong>Ajuste do fotoperíodo</strong><p>Módulo SF-01 / Alface</p></span><b>AGENDAR</b>
+              </button>
+              <button class="feed-item success" type="button">
+                <i></i><span><small>CONCLUÍDO</small><strong>Recirculação normalizada</strong><p>Loop de água / Setor A</p></span><b>DETALHES</b>
+              </button>
+              <button class="feed-item neutral" type="button">
+                <i></i><span><small>08:24 UTC</small><strong>Calibração de pH</strong><p>Sensor PH-04 / Módulo SF-04</p></span><b>LOG</b>
+              </button>
+            </div>
+          </article>
+
+          <article class="hardware-control glass-panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">ESP32 / SERIAL CONTROL LINK</span>
+                <h2>Controle fisico da SpaceFarm Box</h2>
+              </div>
+              <span class="hardware-link-state" id="espConnectionState"><i></i> DESCONECTADO</span>
+            </div>
+            <div class="hardware-toolbar">
+              <button class="primary-button" id="connectEsp32Control" type="button">CONECTAR VIA USB</button>
+              <button class="secondary-button" id="disconnectEsp32" type="button" disabled>DESCONECTAR</button>
+              <span><small>PROTOCOLO</small><strong>JSONL 115200 / spacefarm.telemetry.v2</strong></span>
+              <span><small>FIRMWARE</small><strong id="espFirmwareVersion">AGUARDANDO DISPOSITIVO</strong></span>
+            </div>
+            <div class="actuator-grid">
+              <button type="button" data-esp-command="AUTO=ON"><span>AUTO</span><strong id="actuatorAutoState">ON</strong><small>CONTROLE LOCAL</small></button>
+              <button type="button" data-esp-command="PULSO_BOMBA=12"><span>BOMBA</span><strong id="actuatorPumpState">OFF</strong><small>PULSO 12 S</small></button>
+              <button type="button" data-esp-command="PULSO_VENT=30"><span>VENTILADOR</span><strong id="actuatorFanState">OFF</strong><small>PULSO 30 S</small></button>
+              <button type="button" data-esp-command="PULSO_LUZ=300"><span>LUZ</span><strong id="actuatorLightState">ON</strong><small>PULSO 300 S</small></button>
+            </div>
+            <div class="scenario-controls">
+              <span><small>ENSAIOS DO GEMEO DIGITAL</small><strong>Injete um desvio para validar a resposta da Luna</strong></span>
+              <button type="button" data-simulation-scenario="drought">SECA RADICULAR</button>
+              <button type="button" data-simulation-scenario="heat">CARGA TERMICA</button>
+              <button type="button" data-simulation-scenario="pressure">PERDA DE PRESSAO</button>
+              <button type="button" data-simulation-scenario="nominal">RESTAURAR NOMINAL</button>
+            </div>
+            <p class="hardware-disclaimer">
+              O navegador envia comandos apenas apos confirmacao do operador. Pressurizacao, CO2 e radiacao
+              nao possuem atuadores/sensores no hardware atual e permanecem bloqueados para execucao fisica.
+            </p>
+          </article>
+
+          <article class="module-matrix glass-panel">
+            <div class="section-title">
+              <div><span class="eyebrow">AGRICULTURAL MODULE NETWORK / DEMO</span><h2>Cenarios de modulos</h2></div>
+              <button class="text-button" type="button">VER TOPOLOGIA</button>
+            </div>
+            <div class="module-table">
+              <div class="table-row table-head">
+                <span>MÓDULO</span><span>CULTURA</span><span>ESTÁGIO</span><span>SAÚDE</span><span>COLHEITA</span><span>STATUS</span>
+              </div>
+              <div class="table-row"><span><b>SF-01</b> BIOHAB ALPHA</span><span id="moduleCropValue">Arabidopsis</span><span id="moduleStageValue">Expansao foliar</span><span><i class="health-bar"><b id="moduleHealthBar" style="width:98%"></b></i><b id="moduleHealthValue">98%</b></span><span id="moduleHarvestValue">9 dias</span><span class="status-online" id="moduleSourceStatus">MODELO</span></div>
+              <div class="table-row"><span><b>SF-02</b> BIOHAB BETA</span><span>Microverdes</span><span>Conceitual</span><span>N/D</span><span>N/D</span><span class="status-watch">SIMULADO</span></div>
+              <div class="table-row"><span><b>SF-03</b> AGRILAB</span><span>Trigo</span><span>Conceitual</span><span>N/D</span><span>N/D</span><span class="status-watch">SIMULADO</span></div>
+              <div class="table-row"><span><b>SF-04</b> EXPERIMENTAL</span><span>Arabidopsis</span><span>Conceitual</span><span>N/D</span><span>N/D</span><span class="status-watch">SIMULADO</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-reports" aria-labelledby="reportsTitle">
+        <div class="view-heading">
+          <div>
+            <span class="eyebrow">MISSION DATA VAULT / AUDIT TRAIL</span>
+            <h1 id="reportsTitle">Relatorios e logs</h1>
+          </div>
+          <div class="heading-actions">
+            <span class="data-badge"><i></i> ARQUIVO LOCAL ATIVO</span>
+            <button class="primary-button" id="generateReportVault" type="button">GERAR RELATORIO</button>
+          </div>
+        </div>
+
+        <article class="storage-banner glass-panel">
+          <div class="storage-icon" aria-hidden="true"><i></i></div>
+          <div>
+            <span class="eyebrow">DESTINO DOS DADOS</span>
+            <h2>SpaceFarm Local Archive</h2>
+            <p>
+              Logs e relatorios permanecem neste navegador via <b>localStorage</b>.
+              Arquivos exportados sao enviados para a pasta <b>Downloads</b> do dispositivo.
+            </p>
+          </div>
+          <code>browser://spacefarm-box/mission-data</code>
+          <span class="storage-status"><i></i> PERSISTENCIA ATIVA</span>
+        </article>
+
+        <div class="report-kpis">
+          <article class="kpi-card glass-panel">
+            <span>EVENTOS REGISTRADOS</span><strong id="logCount">0</strong><i>Audit trail</i>
+          </article>
+          <article class="kpi-card glass-panel">
+            <span>RELATORIOS GERADOS</span><strong id="reportCount">0</strong><i>Mission reports</i>
+          </article>
+          <article class="kpi-card glass-panel">
+            <span>ULTIMO RELATORIO</span><strong id="lastReportTime">--:--</strong><i>Horario local</i>
+          </article>
+          <article class="kpi-card glass-panel">
+            <span>ARMAZENAMENTO</span><strong id="storageUsage">0 KB</strong><i>Persistencia local</i>
+          </article>
+        </div>
+
+        <div class="reports-grid">
+          <article class="report-archive glass-panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">GENERATED MISSION REPORTS</span>
+                <h2>Arquivo de relatorios</h2>
+              </div>
+              <button class="text-button" id="exportReportsJson" type="button">EXPORTAR JSON</button>
+            </div>
+            <div class="report-archive-list" id="reportArchive"></div>
+          </article>
+
+          <article class="mission-log glass-panel">
+            <div class="section-title log-title">
+              <div>
+                <span class="eyebrow">LIVE SYSTEM EVENT STREAM</span>
+                <h2>Log operacional</h2>
+              </div>
+              <div class="log-actions">
+                <button class="text-button" id="exportLogsCsv" type="button">EXPORTAR CSV</button>
+                <button class="text-button danger" id="clearLogs" type="button">LIMPAR</button>
+              </div>
+            </div>
+            <div class="log-toolbar">
+              <label>
+                <span>NIVEL</span>
+                <select id="logLevelFilter">
+                  <option value="all">Todos</option>
+                  <option value="info">Info</option>
+                  <option value="success">Sucesso</option>
+                  <option value="warning">Atencao</option>
+                  <option value="critical">Critico</option>
+                </select>
+              </label>
+              <label class="log-search">
+                <span>BUSCAR</span>
+                <input id="logSearch" type="search" placeholder="Modulo, evento ou origem">
+              </label>
+            </div>
+            <div class="log-stream" id="logStream"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-research" aria-labelledby="researchTitle">
+        <div class="view-heading">
+          <div>
+            <span class="eyebrow">SCIENCE & SUSTAINABILITY PROGRAM</span>
+            <h1 id="researchTitle">Pesquisa e missões científicas</h1>
+          </div>
+          <div class="heading-actions">
+            <span class="level-badge">NÍVEL 12 <i><b></b></i> 8.420 XP</span>
+          </div>
+        </div>
+
+        <div class="research-grid">
+          <article class="science-mission featured glass-panel">
+            <div class="mission-number">01</div>
+            <span class="eyebrow">MISSÃO CIENTÍFICA ATIVA</span>
+            <h2>Regolith to Life</h2>
+            <p>Comparar crescimento, eficiência hídrica e resposta de estresse em quatro perfis de regolito lunar.</p>
+            <div class="mission-progress"><i style="width:100%"></i></div>
+            <div class="mission-progress-meta"><span>PIPELINE INTEGRADO</span><strong>04 / 04 DATASETS</strong></div>
+            <button class="primary-button" id="openProtocol" type="button">ABRIR PROTOCOLO</button>
+          </article>
+
+          <article class="sustainability-score glass-panel">
+            <span class="eyebrow">ÍNDICE DE SUSTENTABILIDADE</span>
+            <div class="sustainability-ring"><strong>92</strong><small>/ 100</small></div>
+            <div class="score-rows">
+              <div><span>Água</span><i><b style="width:95%"></b></i><strong>95</strong></div>
+              <div><span>Energia</span><i><b style="width:86%"></b></i><strong>86</strong></div>
+              <div><span>Biomassa</span><i><b style="width:94%"></b></i><strong>94</strong></div>
+              <div><span>Resíduos</span><i><b style="width:91%"></b></i><strong>91</strong></div>
+            </div>
+          </article>
+
+          <article class="achievement-board glass-panel">
+            <div class="section-title">
+              <div><span class="eyebrow">MISSION BADGES</span><h2>Conquistas</h2></div>
+              <strong>14 / 24</strong>
+            </div>
+            <div class="badge-grid">
+              <div class="award unlocked"><span class="award-icon sprout-award"></span><strong>Primeiro Broto</strong><small>Desbloqueada</small></div>
+              <div class="award unlocked"><span class="award-icon water-award"></span><strong>Ciclo Fechado</strong><small>94% de reciclagem</small></div>
+              <div class="award unlocked"><span class="award-icon lunar-award"></span><strong>Folha Lunar</strong><small>Primeiro ciclo Lua</small></div>
+              <div class="award"><span class="award-icon harvest-award"></span><strong>Colheita 100</strong><small>74 / 100 kg</small></div>
+            </div>
+          </article>
+
+          <article class="productivity-ranking glass-panel">
+            <div class="section-title">
+              <div><span class="eyebrow">GLOBAL SPACE FARM NETWORK</span><h2>Ranking de produtividade</h2></div>
+              <span class="season-chip">TEMPORADA 06</span>
+            </div>
+            <div class="ranking-list">
+              <div><b>01</b><span class="rank-emblem">A7</span><span><strong>Artemis Farm VII</strong><small>Polo Sul Lunar</small></span><i>112.8%</i></div>
+              <div class="current"><b>02</b><span class="rank-emblem">SF</span><span><strong>SpaceFarm Box</strong><small>BioHab-01</small></span><i>104.2%</i></div>
+              <div><b>03</b><span class="rank-emblem">GW</span><span><strong>Gateway Green</strong><small>NRHO Lunar</small></span><i>101.6%</i></div>
+              <div><b>04</b><span class="rank-emblem">MX</span><span><strong>Mars Xerophyte</strong><small>Hellas Lab</small></span><i>98.9%</i></div>
+            </div>
+          </article>
+
+          <article class="data-trust glass-panel">
+            <span class="eyebrow">DATA PROVENANCE</span>
+            <h2>Confiança científica</h2>
+            <div class="trust-status verified"><i></i><span><strong>Lua + Arabidopsis</strong><small>Dados experimentais integrados</small></span><b>VALIDADO</b></div>
+            <div class="trust-status simulated"><i></i><span><strong>Outras culturas</strong><small>Parâmetros agronômicos simulados</small></span><b>ESTIMADO</b></div>
+            <div class="trust-status conceptual"><i></i><span><strong>Marte, Europa e Gateway</strong><small>Cenários conceituais de UX</small></span><b>CONCEITUAL</b></div>
+            <p>O simulador diferencia evidência experimental de projeções para evitar interpretações científicas incorretas.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="luna-orb-button" id="lunaAiButton" type="button" aria-label="Abrir assistente Luna AI">
+    <span class="luna-orb-core"><i></i></span>
+    <span><strong>LUNA AI</strong><small>ASSISTENTE ONLINE</small></span>
+    <b class="notification-dot">2</b>
+  </button>
+
+  <aside class="ai-drawer" id="aiDrawer" aria-label="Assistente Luna AI" aria-hidden="true">
+    <div class="ai-drawer-header">
+      <div class="ai-avatar">
+        <span class="avatar-rings"></span>
+        <span class="avatar-face"><i></i><i></i><b></b></span>
+      </div>
+      <div>
+        <span class="eyebrow">COGNITIVE AGRONOMY SYSTEM</span>
+        <h2>Luna AI</h2>
+        <p><i></i> <span id="lunaStateLabel">Online / aguardando telemetria</span></p>
+      </div>
+      <button class="close-button" id="closeAi" type="button" aria-label="Fechar Luna AI">×</button>
+    </div>
+
+    <div class="luna-wave-panel" aria-hidden="true">
+      <canvas id="lunaWaveform"></canvas>
+      <span>NEURAL TELEMETRY / LIVE</span>
+    </div>
+
+    <div class="ai-context">
+      <span>CONTEXTO ATIVO</span>
+      <strong id="aiContext">Lua / Alface / Dia 11</strong>
+    </div>
+
+    <div class="ai-diagnostic-strip">
+      <div><span>RISCO</span><strong id="aiRisk">BAIXO</strong></div>
+      <div><span>CONFIANCA</span><strong id="aiConfidence">92%</strong></div>
+      <div><span>ACOES</span><strong id="aiActionQueue">01</strong></div>
+      <small id="aiModelInfo">ENSEMBLE AGRONOMICO / TELEMETRIA + CURVA DE CRESCIMENTO</small>
+    </div>
+
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-message luna">
+        <span>LUNA</span>
+        <p>Bom turno, comandante. A SpaceFarm Box está estável. Detectei uma oportunidade de reduzir 6% do consumo hídrico sem afetar a biomassa prevista.</p>
+        <small>AGORA</small>
+      </div>
+      <div class="ai-insight-card" id="aiRecommendationCard">
+        <span id="aiRecommendationType">RECOMENDAÇÃO PREDITIVA</span>
+        <strong id="aiRecommendationTitle">Otimizar pulso de irrigação</strong>
+        <p id="aiRecommendationImpact">Elevar a reserva hídrica e reduzir o consumo do próximo ciclo.</p>
+        <div class="ai-impact-preview">
+          <span><small>ATUAL</small><b id="aiRecommendationBefore">61,9%</b></span>
+          <i>→</i>
+          <span><small>ALVO</small><b id="aiRecommendationAfter">65,4%</b></span>
+        </div>
+        <div class="ai-confidence-track"><i id="aiRecommendationProgress" style="width:87%"></i></div>
+        <small id="aiRecommendationConfidence">87% de confiança simulada</small>
+        <div class="ai-evidence">
+          <span><small>EVIDENCIA</small><strong id="aiRecommendationEvidence">Guardrails SpaceFarm Box</strong></span>
+          <span><small>SEGURANCA</small><strong id="aiRecommendationSafety">Reavaliacao obrigatoria</strong></span>
+        </div>
+        <button type="button" id="applyAiRecommendation">APLICAR À SIMULAÇÃO</button>
+      </div>
+    </div>
+
+    <div class="quick-prompts">
+      <button type="button" data-prompt="diagnosis">Diagnosticar cultivo</button>
+      <button type="button" data-prompt="harvest">Prever colheita</button>
+      <button type="button" data-prompt="reports">Localizar relatorios</button>
+      <button type="button" data-prompt="lighting">Otimizar iluminação</button>
+    </div>
+
+    <form class="ai-input" id="aiForm">
+      <input id="aiInput" type="text" placeholder="Pergunte à Luna AI..." autocomplete="off">
+      <button type="submit" aria-label="Enviar mensagem">ENVIAR</button>
+    </form>
+  </aside>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <div class="report-overlay" id="reportOverlay" aria-hidden="true">
+    <div class="report-card glass-panel">
+      <span class="report-loader"><i></i></span>
+      <span class="eyebrow">AUTOMATED MISSION REPORT</span>
+      <h2 id="reportStatus">Compilando telemetria...</h2>
+      <p id="reportDetail">Consolidando telemetria, eventos e proveniencia científica.</p>
+      <div class="report-progress"><i id="reportProgress"></i></div>
+    </div>
+  </div>
+
+  <div class="protocol-overlay" id="protocolOverlay" aria-hidden="true">
+    <button class="close-button protocol-mobile-close" id="closeProtocolMobile" type="button" aria-label="Fechar protocolo">×</button>
+    <article class="protocol-card glass-panel" role="dialog" aria-modal="true" aria-labelledby="protocolTitle">
+      <header class="protocol-header">
+        <div>
+          <span class="eyebrow">SCIENTIFIC PROTOCOL / RF_PLACAS_2026_06</span>
+          <h2 id="protocolTitle">Regolith to Life</h2>
+          <p>Arabidopsis thaliana Col-0 em regolito Apollo 17, amostra 70051.</p>
+        </div>
+        <button class="close-button" id="closeProtocol" type="button" aria-label="Fechar protocolo">×</button>
+      </header>
+
+      <div class="protocol-scroll">
+        <div class="protocol-status">
+          <span><i></i> MODELO VALIDADO POR PLACA</span>
+          <b>DOMINIO: LUA / COL-0 / DIAS 0–20</b>
+        </div>
+
+        <section class="protocol-section">
+          <div class="section-title">
+            <div><span class="eyebrow">ESCOPO EXPERIMENTAL</span><h3>Condições e guardrails</h3></div>
+          </div>
+          <div class="protocol-facts">
+            <div><span>HABITAT</span><strong>Terrestre controlado e pressurizado</strong></div>
+            <div><span>TEMPERATURA INTERNA</span><strong>18–28 °C</strong></div>
+            <div><span>UMIDADE DO AR</span><strong>40–70%</strong></div>
+            <div><span>UMIDADE DO SUBSTRATO</span><strong>40–70%</strong></div>
+            <div><span>PRESSÃO INTERNA</span><strong>950–1050 hPa</strong></div>
+            <div><span>JANELA QUANTITATIVA</span><strong>Dias 4–20</strong></div>
+          </div>
+          <p class="protocol-warning">
+            As condições lunares são referências externas. O experimento vegetal ocorreu na Terra;
+            vácuo, radiação, CO₂ e gravidade lunar não foram variáveis experimentais do cultivo.
+          </p>
+        </section>
+
+        <section class="protocol-section">
+          <div class="section-title">
+            <div><span class="eyebrow">APOLLO 17 / SAMPLE 70051</span><h3>Composição do regolito</h3></div>
+          </div>
+          <div class="composition-grid">
+            <span><small>SiO₂</small><strong>42,20%</strong></span>
+            <span><small>TiO₂</small><strong>5,09%</strong></span>
+            <span><small>Al₂O₃</small><strong>15,70%</strong></span>
+            <span><small>FeO</small><strong>12,40%</strong></span>
+            <span><small>MgO</small><strong>10,30%</strong></span>
+            <span><small>CaO</small><strong>11,50%</strong></span>
+            <span><small>Na₂O</small><strong>0,24%</strong></span>
+            <span><small>K₂O</small><strong>0,07%</strong></span>
+          </div>
+        </section>
+
+        <section class="protocol-section protocol-model">
+          <div>
+            <span class="eyebrow">QUALIDADE GLOBAL DO MODELO</span>
+            <h3>RandomForestRegressor</h3>
+            <p>Validação externa Leave-One-Plate-Out, com seleção interna por grupos.</p>
+          </div>
+          <div class="protocol-metrics">
+            <span><small>R² GLOBAL</small><strong>0,750</strong></span>
+            <span><small>MAE</small><strong>1,663 mm</strong></span>
+            <span><small>RMSE</small><strong>2,597 mm</strong></span>
+            <span><small>ERRO ≤ 2 mm</small><strong>68,8%</strong></span>
+            <span><small>INTERVALO 90% / A17</small><strong>±7,914 mm</strong></span>
+            <span><small>COBERTURA A17</small><strong>92,2%</strong></span>
+          </div>
+          <p class="protocol-caution">
+            Para Apollo 17 isoladamente, R² = −0,210 e MAE = 2,313 mm. A interface exibe
+            a variação observada e um intervalo conformal calibrado com previsões de placas
+            não vistas. A amplitude elevada é mantida para representar a incerteza real.
+          </p>
+        </section>
+
+        <section class="protocol-section">
+          <div class="section-title">
+            <div><span class="eyebrow">DESENVOLVIMENTO</span><h3>Fases biológicas usadas pelo simulador</h3></div>
+          </div>
+          <div class="protocol-phases">
+            <span><b>00–01</b>Plantio e imbibição</span>
+            <span><b>02–03</b>Germinação</span>
+            <span><b>04–07</b>Estabelecimento</span>
+            <span><b>08–14</b>Expansão foliar</span>
+            <span><b>15–20</b>Roseta e resposta a estresse</span>
+          </div>
+        </section>
+      </div>
+
+      <footer class="protocol-footer">
+        <span>Fonte: s42003-022-03334-8 / dataset integrado do projeto</span>
+        <button class="primary-button" id="applyProtocol" type="button">APLICAR PROTOCOLO APOLLO 17</button>
+      </footer>
+    </article>
+  </div>
+
+  <button class="close-button protocol-global-close" id="protocolGlobalClose" type="button" aria-label="Fechar protocolo">×</button>
+
+  <script src="spacefarm-core.js"></script>
+  <script src="spacefarm-3d.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+
+==================================================
+RELATÓRIO DO SPACEFARM BOX
+==================================================
+
+Data de geração: 03/06/2026 16:30:16
+
+Total de leituras analisadas: 12
+
+Médias ambientais:
+- Temperatura média: 26.67 °C
+- Umidade média do ar: 55.17 %
+- Umidade média do solo: 52.50 %
+- Pressão média: 1007.08 hPa
+
+Distribuição dos riscos:
+- Normal: 5
+- Atenção: 2
+- Crítico: 5
+
+Percentual de leituras críticas: 41.67 %
+
+Interpretação:
+O sistema SpaceFarm Box analisou as leituras ambientais cadastradas e classificou automaticamente os níveis de risco. Leituras classificadas como críticas indicam condições ambientais fora dos limites seguros, exigindo atenção operacional e possível acionamento de protocolos de segurança.
+
+==================================================

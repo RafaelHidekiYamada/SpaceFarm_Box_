@@ -1,0 +1,73 @@
+
+==============================================================
+OSINT SpaceFarm Box — Clima Espacial durante experimento lunar
+==============================================================
+Fonte dos dados : NASA DONKI API
+Período consultado: 2021-05-01 a 2021-07-31
+Gerado em (UTC) : 2026-06-09 15:51:29
+Eventos FLR coletados: 39
+Eventos SEP coletados: 2
+
+--- Todos os eventos coletados ---
+  data            tipo            intensidade     fonte         
+  --------------------------------------------------------------
+  2021-05-07      FLR             B6.0            NASA_DONKI    
+  2021-05-07      FLR             M3.9            NASA_DONKI    
+  2021-05-09      FLR             C4.0            NASA_DONKI    
+  2021-05-14      FLR             B4.9            NASA_DONKI    
+  2021-05-19      FLR             B1.2            NASA_DONKI    
+  2021-05-19      FLR             B1.3            NASA_DONKI    
+  2021-05-21      FLR             B3.8            NASA_DONKI    
+  2021-05-22      FLR             M1.1            NASA_DONKI    
+  2021-05-22      FLR             M1.4            NASA_DONKI    
+  2021-05-22      FLR             C6.0            NASA_DONKI    
+  2021-05-22      FLR             C3.2            NASA_DONKI    
+  2021-05-23      FLR             C2.4            NASA_DONKI    
+  2021-05-23      FLR             M1.1            NASA_DONKI    
+  2021-05-23      FLR             C2.2            NASA_DONKI    
+  2021-05-24      FLR             B4.8            NASA_DONKI    
+  2021-05-28      FLR             C9.4            NASA_DONKI    
+  2021-05-29      SEP             N/A             NASA_DONKI    
+  2021-06-23      FLR             C3.4            NASA_DONKI    
+  2021-06-25      FLR             C6.0            NASA_DONKI    
+  2021-06-25      FLR             C1.7            NASA_DONKI    
+  2021-07-03      FLR             M1.0            NASA_DONKI    
+  2021-07-03      FLR             M2.7            NASA_DONKI    
+  2021-07-03      FLR             C5.7            NASA_DONKI    
+  2021-07-03      FLR             X1.5            NASA_DONKI    
+  2021-07-04      FLR             M1.5            NASA_DONKI    
+  2021-07-05      FLR             B5.3            NASA_DONKI    
+  2021-07-05      FLR             B5.7            NASA_DONKI    
+  2021-07-07      FLR             B7.1            NASA_DONKI    
+  2021-07-09      FLR             C4.7            NASA_DONKI    
+  2021-07-09      SEP             N/A             NASA_DONKI    
+  2021-07-09      FLR             C6.0            NASA_DONKI    
+  2021-07-09      FLR             C7.0            NASA_DONKI    
+  2021-07-10      FLR             B2.9            NASA_DONKI    
+  2021-07-10      FLR             B1.6            NASA_DONKI    
+  2021-07-20      FLR             B5.4            NASA_DONKI    
+  2021-07-23      FLR             C4.3            NASA_DONKI    
+  2021-07-25      FLR             B2.5            NASA_DONKI    
+  2021-07-26      FLR             B2.2            NASA_DONKI    
+  2021-07-27      FLR             B1.9            NASA_DONKI    
+  2021-07-28      FLR             B6.9            NASA_DONKI    
+  2021-07-31      FLR             B2.4            NASA_DONKI    
+
+==============================================================
+Cruzamento com dias do experimento (Paul et al. 2022)
+==============================================================
+Dias de medição no experimento: 16
+  De 2021-05-02 a 2021-05-18
+Eventos solares coincidindo com dias de medição: 4
+
+  data            tipo            intensidade     fonte         
+  --------------------------------------------------------------
+  2021-05-07      FLR             B6.0            NASA_DONKI    
+  2021-05-07      FLR             M3.9            NASA_DONKI    
+  2021-05-09      FLR             C4.0            NASA_DONKI    
+  2021-05-14      FLR             B4.9            NASA_DONKI    
+
+==============================================================
+Hash SHA-256 do arquivo salvo: 90f5de7dd99a018d7ccea47e546ff9b65f6eede33015d19196e4cb6a157cd336
+Arquivo: eventos_solares.csv
+==============================================================

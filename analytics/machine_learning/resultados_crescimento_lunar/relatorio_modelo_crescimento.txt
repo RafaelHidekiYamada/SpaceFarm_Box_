@@ -1,0 +1,16 @@
+MODELO DE CRESCIMENTO LUNAR
+=============================
+
+Modelo final: RandomForestRegressor
+Validacao: Leave-One-Plate-Out com selecao interna por grupos.
+MAE: 1.663 mm
+RMSE: 2.597 mm
+R2: 0.750
+Predicoes com erro absoluto ate 2 mm: 68.8%
+
+Para regressao, MAE, RMSE e R2 sao as metricas adequadas; "accuracy" e uma
+metrica de classificacao e nao foi usada para inflar a avaliacao.
+
+O modelo cobre somente Arabidopsis thaliana Col-0, Lua, quatro substratos e
+dias 4 a 20. Ele reproduz o experimento em habitat controlado e nao simula
+diretamente vacuo, radiacao ou gravidade lunar.

@@ -1,0 +1,4 @@
+fenotipo,genes_diferencialmente_expressos,media_abs_log2fc,genes_ros,genes_sal,genes_metal,genes_calor
+LARGE,152,3.247894736842105,25,74,33,5
+SMALL,135,2.5754074074074076,23,22,16,4
+SEVERE,1323,2.0646938775510204,255,224,150,61

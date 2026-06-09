@@ -1,0 +1,39 @@
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.python-version
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# PlatformIO / ESP32 build artifacts
+.pio/
+.pioenvs/
+.piolibdeps/
+*.elf
+*.bin
+*.map
+
+# Local logs and temporary files
+*.log
+*.tmp
+*.temp

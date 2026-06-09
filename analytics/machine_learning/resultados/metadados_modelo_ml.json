@@ -1,0 +1,116 @@
+{
+  "modelo": "DecisionTreeClassifier",
+  "gerado_em_utc": "2026-06-09T21:29:35.763290+00:00",
+  "versao_sklearn": "1.8.0",
+  "dataset": "crescimento_arabidopsis_lunar.csv",
+  "dataset_sha256": "9a5a86746b27388d723bb7ef92ee2233ba456803697a957ed58effb60cc443b4",
+  "features": [
+    "dia_experimento",
+    "maturidade_ordem",
+    "hidrofobico_inicial",
+    "sio2_pct",
+    "tio2_pct",
+    "al2o3_pct",
+    "cr2o3_pct",
+    "feo_pct",
+    "mno_pct",
+    "mgo_pct",
+    "cao_pct",
+    "na2o_pct",
+    "k2o_pct",
+    "p2o5_pct"
+  ],
+  "dominio_observado": {
+    "dia_experimento": {
+      "min": 4.0,
+      "max": 20.0
+    },
+    "maturidade_ordem": {
+      "min": 0.0,
+      "max": 3.0
+    },
+    "hidrofobico_inicial": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "sio2_pct": {
+      "min": 42.1,
+      "max": 49.1
+    },
+    "tio2_pct": {
+      "min": 1.48,
+      "max": 7.8
+    },
+    "al2o3_pct": {
+      "min": 13.7,
+      "max": 15.7
+    },
+    "cr2o3_pct": {
+      "min": 0.3,
+      "max": 0.35
+    },
+    "feo_pct": {
+      "min": 9.81,
+      "max": 15.8
+    },
+    "mno_pct": {
+      "min": 0.15,
+      "max": 0.22
+    },
+    "mgo_pct": {
+      "min": 7.9,
+      "max": 10.3
+    },
+    "cao_pct": {
+      "min": 10.1,
+      "max": 12.0
+    },
+    "na2o_pct": {
+      "min": 0.24,
+      "max": 2.46
+    },
+    "k2o_pct": {
+      "min": 0.07,
+      "max": 0.85
+    },
+    "p2o5_pct": {
+      "min": 0.1,
+      "max": 0.61
+    }
+  },
+  "classes": {
+    "0": "NAO_VIAVEL",
+    "1": "VIAVEL"
+  },
+  "rotulo_validacao": "Crescimento relativo calculado em cada fold com a media JSC1A apenas das placas de treino",
+  "hiperparametros": {
+    "ccp_alpha": 0.0,
+    "class_weight": null,
+    "criterion": "gini",
+    "max_depth": 4,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "random_state": 42,
+    "splitter": "best"
+  },
+  "cv_f1_macro": 0.8822398992811287,
+  "metricas_lopo": {
+    "acuracia_cv": 0.87109375,
+    "acuracia_balanceada": 0.8725885225885226,
+    "f1_macro": 0.8702204470389431,
+    "recall_nao_viavel": 0.9682539682539683,
+    "acuracia_por_fold": [
+      0.8125,
+      0.984375,
+      0.71875,
+      0.96875
+    ]
+  },
+  "modelo_sha256": "ffe4855a482ead13992ca68f1fff8f95d54ae4051ff2da6e777b5c42d3c4d6f3",
+  "scaler_sha256": "cd79a08d8d6a9d9ca1efd1adc5be69db297a901d8aad8fa69090924cb3e58ec7"
+}

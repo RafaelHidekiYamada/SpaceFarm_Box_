@@ -1,0 +1,382 @@
+{
+  "versao_contrato": "1.0.0",
+  "solicitacao": {
+    "corpo_celeste": "LUA",
+    "semente": "ARABIDOPSIS_THALIANA_COL0",
+    "substrato": "APOLLO_17",
+    "dias": 20
+  },
+  "resultado_no_dia_solicitado": {
+    "dia": 20,
+    "fase": "ROSETA_E_RESPOSTA_A_ESTRESSE",
+    "diametro_roseta_previsto_mm": 7.24,
+    "intervalo_observado_mm": [
+      3.221,
+      14.884
+    ],
+    "crescimento_relativo_controle_pct": 36.71,
+    "origem": "MODELO_VALIDADO_POR_PLACA",
+    "rotulo_viabilidade": "NAO_VIAVEL",
+    "probabilidade_viabilidade": 0.7727,
+    "origem_classificacao": "DECISION_TREE_LOPO"
+  },
+  "desenvolvimento": [
+    {
+      "dia": 0,
+      "fase": "PLANTIO",
+      "diametro_roseta_previsto_mm": null,
+      "intervalo_observado_mm": null,
+      "crescimento_relativo_controle_pct": null,
+      "origem": "FASE_BIOLOGICA_DO_PROTOCOLO",
+      "rotulo_viabilidade": null,
+      "probabilidade_viabilidade": null,
+      "origem_classificacao": "FORA_DA_JANELA_QUANTITATIVA"
+    },
+    {
+      "dia": 1,
+      "fase": "IMBIBICAO",
+      "diametro_roseta_previsto_mm": null,
+      "intervalo_observado_mm": null,
+      "crescimento_relativo_controle_pct": null,
+      "origem": "FASE_BIOLOGICA_DO_PROTOCOLO",
+      "rotulo_viabilidade": null,
+      "probabilidade_viabilidade": null,
+      "origem_classificacao": "FORA_DA_JANELA_QUANTITATIVA"
+    },
+    {
+      "dia": 2,
+      "fase": "GERMINACAO",
+      "diametro_roseta_previsto_mm": null,
+      "intervalo_observado_mm": null,
+      "crescimento_relativo_controle_pct": null,
+      "origem": "FASE_BIOLOGICA_DO_PROTOCOLO",
+      "rotulo_viabilidade": null,
+      "probabilidade_viabilidade": null,
+      "origem_classificacao": "FORA_DA_JANELA_QUANTITATIVA"
+    },
+    {
+      "dia": 3,
+      "fase": "GERMINACAO",
+      "diametro_roseta_previsto_mm": null,
+      "intervalo_observado_mm": null,
+      "crescimento_relativo_controle_pct": null,
+      "origem": "FASE_BIOLOGICA_DO_PROTOCOLO",
+      "rotulo_viabilidade": null,
+      "probabilidade_viabilidade": null,
+      "origem_classificacao": "FORA_DA_JANELA_QUANTITATIVA"
+    },
+    {
+      "dia": 4,
+      "fase": "ESTABELECIMENTO_DA_PLANTULA",
+      "diametro_roseta_previsto_mm": 2.082,
+      "intervalo_observado_mm": [
+        1.698,
+        2.232
+      ],
+      "crescimento_relativo_controle_pct": 79.45,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "VIAVEL",
+      "probabilidade_viabilidade": 1.0,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 5,
+      "fase": "ESTABELECIMENTO_DA_PLANTULA",
+      "diametro_roseta_previsto_mm": 2.77,
+      "intervalo_observado_mm": [
+        2.528,
+        2.996
+      ],
+      "crescimento_relativo_controle_pct": 86.35,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "VIAVEL",
+      "probabilidade_viabilidade": 1.0,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 6,
+      "fase": "ESTABELECIMENTO_DA_PLANTULA",
+      "diametro_roseta_previsto_mm": 3.179,
+      "intervalo_observado_mm": [
+        2.993,
+        3.366
+      ],
+      "crescimento_relativo_controle_pct": 87.92,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "VIAVEL",
+      "probabilidade_viabilidade": 1.0,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 7,
+      "fase": "ESTABELECIMENTO_DA_PLANTULA",
+      "diametro_roseta_previsto_mm": 3.495,
+      "intervalo_observado_mm": [
+        3.109,
+        4.037
+      ],
+      "crescimento_relativo_controle_pct": 64.67,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "VIAVEL",
+      "probabilidade_viabilidade": 0.75,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 8,
+      "fase": "EXPANSAO_FOLIAR",
+      "diametro_roseta_previsto_mm": 3.79,
+      "intervalo_observado_mm": [
+        3.416,
+        4.614
+      ],
+      "crescimento_relativo_controle_pct": 60.47,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.625,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 9,
+      "fase": "EXPANSAO_FOLIAR",
+      "diametro_roseta_previsto_mm": 4.087,
+      "intervalo_observado_mm": [
+        3.554,
+        5.271
+      ],
+      "crescimento_relativo_controle_pct": 57.13,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 10,
+      "fase": "EXPANSAO_FOLIAR",
+      "diametro_roseta_previsto_mm": 4.403,
+      "intervalo_observado_mm": [
+        3.62,
+        5.988
+      ],
+      "crescimento_relativo_controle_pct": 57.42,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 11,
+      "fase": "EXPANSAO_FOLIAR",
+      "diametro_roseta_previsto_mm": 4.751,
+      "intervalo_observado_mm": [
+        3.97,
+        6.846
+      ],
+      "crescimento_relativo_controle_pct": 49.7,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 12,
+      "fase": "EXPANSAO_FOLIAR",
+      "diametro_roseta_previsto_mm": 5.051,
+      "intervalo_observado_mm": [
+        4.014,
+        8.029
+      ],
+      "crescimento_relativo_controle_pct": 41.88,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 13,
+      "fase": "EXPANSAO_FOLIAR",
+      "diametro_roseta_previsto_mm": 5.055,
+      "intervalo_observado_mm": null,
+      "crescimento_relativo_controle_pct": 41.57,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 14,
+      "fase": "EXPANSAO_FOLIAR",
+      "diametro_roseta_previsto_mm": 6.124,
+      "intervalo_observado_mm": [
+        4.223,
+        11.004
+      ],
+      "crescimento_relativo_controle_pct": 36.98,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 15,
+      "fase": "ROSETA_E_RESPOSTA_A_ESTRESSE",
+      "diametro_roseta_previsto_mm": 7.061,
+      "intervalo_observado_mm": [
+        4.297,
+        12.83
+      ],
+      "crescimento_relativo_controle_pct": 38.67,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 16,
+      "fase": "ROSETA_E_RESPOSTA_A_ESTRESSE",
+      "diametro_roseta_previsto_mm": 7.597,
+      "intervalo_observado_mm": [
+        4.23,
+        13.843
+      ],
+      "crescimento_relativo_controle_pct": 40.39,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 17,
+      "fase": "ROSETA_E_RESPOSTA_A_ESTRESSE",
+      "diametro_roseta_previsto_mm": 7.799,
+      "intervalo_observado_mm": [
+        4.266,
+        14.638
+      ],
+      "crescimento_relativo_controle_pct": 39.75,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 18,
+      "fase": "ROSETA_E_RESPOSTA_A_ESTRESSE",
+      "diametro_roseta_previsto_mm": 7.762,
+      "intervalo_observado_mm": [
+        3.434,
+        14.758
+      ],
+      "crescimento_relativo_controle_pct": 39.56,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 19,
+      "fase": "ROSETA_E_RESPOSTA_A_ESTRESSE",
+      "diametro_roseta_previsto_mm": 7.669,
+      "intervalo_observado_mm": [
+        3.535,
+        14.737
+      ],
+      "crescimento_relativo_controle_pct": 38.9,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    },
+    {
+      "dia": 20,
+      "fase": "ROSETA_E_RESPOSTA_A_ESTRESSE",
+      "diametro_roseta_previsto_mm": 7.24,
+      "intervalo_observado_mm": [
+        3.221,
+        14.884
+      ],
+      "crescimento_relativo_controle_pct": 36.71,
+      "origem": "MODELO_VALIDADO_POR_PLACA",
+      "rotulo_viabilidade": "NAO_VIAVEL",
+      "probabilidade_viabilidade": 0.7727,
+      "origem_classificacao": "DECISION_TREE_LOPO"
+    }
+  ],
+  "substrato": {
+    "nome": "Apollo 17",
+    "amostra": "70051",
+    "maturidade": "IMATURO",
+    "composicao_oxidos_pct": {
+      "SiO2": 42.2,
+      "TiO2": 5.09,
+      "Al2O3": 15.7,
+      "Cr2O3": null,
+      "FeO": 12.4,
+      "MnO": 0.15,
+      "MgO": 10.3,
+      "CaO": 11.5,
+      "Na2O": 0.24,
+      "K2O": 0.07,
+      "P2O5": null
+    },
+    "degs_sitio_dia20": 113,
+    "indice_estresse_dia20_0_100": 47.23
+  },
+  "ambiente": {
+    "externo_referencia": {
+      "id": "LUA",
+      "nome": "Lua",
+      "tipo": "SATELITE_NATURAL",
+      "modelo_disponivel": true,
+      "gravidade_relativa_terra": 0.165,
+      "temperatura_superficie_c_min": -173,
+      "temperatura_superficie_c_max": 127,
+      "atmosfera_externa": "EXOSFERA_MUITO_TENUE",
+      "gases_principais_exosfera": [
+        "HELIO",
+        "NEONIO",
+        "ARGONIO"
+      ],
+      "pressao_externa_categoria": "QUASE_VACUO",
+      "observacao": "A planta deve crescer em habitat pressurizado. Os dados do experimento foram obtidos na Terra, não na superfície lunar."
+    },
+    "habitat_esp_simulado": {
+      "temperatura_interna_c_faixa": [
+        18,
+        28
+      ],
+      "umidade_ar_pct_faixa": [
+        40,
+        70
+      ],
+      "umidade_substrato_pct_faixa": [
+        40,
+        70
+      ],
+      "pressao_interna_hpa_faixa": [
+        950,
+        1050
+      ],
+      "co2_sensor_disponivel": false,
+      "radiacao_sensor_disponivel": false,
+      "nota": "As faixas são guardrails do projeto SpaceFarm Box. O artigo não publicou séries temporais de temperatura, umidade, pressão ou CO2."
+    }
+  },
+  "qualidade_modelo": {
+    "mae_mm": 1.6633282596541654,
+    "rmse_mm": 2.5968865297174215,
+    "r2": 0.7497257176028616,
+    "erro_ate_2mm_pct": 68.75
+  },
+  "rastreabilidade_classificador": {
+    "modelo": "DecisionTreeClassifier",
+    "dataset_sha256": "9a5a86746b27388d723bb7ef92ee2233ba456803697a957ed58effb60cc443b4",
+    "modelo_sha256": "ffe4855a482ead13992ca68f1fff8f95d54ae4051ff2da6e777b5c42d3c4d6f3",
+    "f1_macro_lopo": 0.8702204470389431
+  },
+  "limitacoes": [
+    "Valido apenas para Arabidopsis thaliana Col-0 e dias 0 a 20.",
+    "Diametros quantitativos existem somente do dia 4 ao dia 20.",
+    "O cultivo original ocorreu na Terra em habitat controlado.",
+    "Condicoes lunares externas nao substituem as leituras internas da box ESP."
+  ]
+}

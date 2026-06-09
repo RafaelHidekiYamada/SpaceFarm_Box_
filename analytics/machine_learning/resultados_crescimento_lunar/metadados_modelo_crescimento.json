@@ -1,0 +1,113 @@
+{
+  "modelo": "RandomForestRegressor",
+  "gerado_em_utc": "2026-06-09T21:32:23.415403+00:00",
+  "versao_sklearn": "1.8.0",
+  "dataset": "data/agricultura_espacial/crescimento_arabidopsis_lunar.csv",
+  "dataset_sha256": "9a5a86746b27388d723bb7ef92ee2233ba456803697a957ed58effb60cc443b4",
+  "modelo_sha256": "95be5c07abef24cfb2574842c46815bce5eee8dc46af7041b4e11c40b2a5d623",
+  "alvo": "diametro_roseta_mm",
+  "features": [
+    "substrato_id",
+    "dia_experimento",
+    "dia_quadrado",
+    "dia_cubico",
+    "maturidade_ordem",
+    "hidrofobico_inicial",
+    "sio2_pct",
+    "tio2_pct",
+    "al2o3_pct",
+    "cr2o3_pct",
+    "feo_pct",
+    "mno_pct",
+    "mgo_pct",
+    "cao_pct",
+    "na2o_pct",
+    "k2o_pct",
+    "p2o5_pct"
+  ],
+  "validacao": "LeaveOneGroupOut por placa, com selecao interna GroupKFold",
+  "metricas_validacao_externa": {
+    "mae_mm": 1.6633282596541654,
+    "rmse_mm": 2.5968865297174215,
+    "r2": 0.7497257176028616,
+    "erro_ate_2mm_pct": 68.75
+  },
+  "metricas_por_substrato": {
+    "APOLLO_11": {
+      "mae_mm": 0.7440640255554707,
+      "r2": 0.20204659713055928
+    },
+    "APOLLO_12": {
+      "mae_mm": 1.7339214143892545,
+      "r2": 0.4100394282737735
+    },
+    "APOLLO_17": {
+      "mae_mm": 2.312790434287241,
+      "r2": -0.21090840756006513
+    },
+    "JSC1A": {
+      "mae_mm": 1.862537164384695,
+      "r2": 0.863553317626497
+    }
+  },
+  "intervalo_conformal": {
+    "substrato": "APOLLO_17",
+    "cobertura_alvo_pct": 90.0,
+    "erro_absoluto_mm": 7.9141925890652605,
+    "cobertura_empirica_pct": 92.1875,
+    "amostras_calibracao": 64,
+    "origem": "Residuos Leave-One-Plate-Out"
+  },
+  "selecoes_por_dobra": [
+    {
+      "placa_teste": 1,
+      "modelo": "RandomForestRegressor",
+      "mae_validacao_interna": 1.9934633797405574
+    },
+    {
+      "placa_teste": 2,
+      "modelo": "ExtraTreesRegressor",
+      "mae_validacao_interna": 1.5744398909825479
+    },
+    {
+      "placa_teste": 3,
+      "modelo": "GradientBoostingRegressor",
+      "mae_validacao_interna": 1.3982239508994505
+    },
+    {
+      "placa_teste": 4,
+      "modelo": "RandomForestRegressor",
+      "mae_validacao_interna": 2.0063150367131866
+    }
+  ],
+  "melhores_hiperparametros_finais": {
+    "modelo": "RandomForestRegressor",
+    "modelo__max_depth": null,
+    "modelo__min_samples_leaf": 2
+  },
+  "dominio": {
+    "corpo_celeste": [
+      "LUA"
+    ],
+    "semente": [
+      "ARABIDOPSIS_THALIANA_COL0"
+    ],
+    "substratos": [
+      "APOLLO_11",
+      "APOLLO_12",
+      "APOLLO_17",
+      "JSC1A"
+    ],
+    "dias_quantitativos": [
+      4,
+      20
+    ]
+  },
+  "restricoes": [
+    "Nao extrapolar alem do dia 20.",
+    "Dias 0 a 3 possuem apenas fases biologicas, sem diametro observado.",
+    "O modelo nao usa atributos medidos somente no dia 20 para prever dias anteriores.",
+    "O experimento ocorreu em habitat terrestre controlado.",
+    "A planilha geoquimica ampla Apollo 17 nao foi usada como join da amostra 70051."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "gerado_em_utc": "2026-06-09T15:51:22.890851+00:00",
+  "inferencia_dias": "A data final foi mapeada para o dia 20, conforme a colheita descrita no artigo; assim, a primeira medição corresponde ao dia 4.",
+  "rotulos_fenotipo": "Reconstruídos pelas cores da planilha suplementar original MOESM7.",
+  "fontes": [
+    {
+      "arquivo": "medicoes_individuos.csv",
+      "sha256": "fc83bf0896c99c8076865074f1e353a65deecb8f6e46803e0ee01e32e02a6226",
+      "bytes": 9392
+    },
+    {
+      "arquivo": "composicao_regolito.csv",
+      "sha256": "f154d9905455372b7f338ac791f488fb9d76ef9dbc368c9757217a59d4fc0d0c",
+      "bytes": 388
+    },
+    {
+      "arquivo": "genes_coordenados_fig3_fig4.csv",
+      "sha256": "e3abb31b3c1b5e18d974168efea070c86f7f52c3a704f618d1f9e5c84797b927",
+      "bytes": 4843
+    },
+    {
+      "arquivo": "genes_morfologia.csv",
+      "sha256": "c97e7539a1bdc48437a222913c1bd6b166b9287a4b81a720060d40f44d5e3b20",
+      "bytes": 78929
+    },
+    {
+      "arquivo": "apollo17_geoquimica.xlsx",
+      "sha256": "4cc7a4ec3aa69de03df182ad2a0de1e2a87f1625800462837a831d22321a9308",
+      "bytes": 97029
+    }
+  ],
+  "saidas": {
+    "composicao_substratos.csv": {
+      "registros": 4,
+      "sha256": "b17778879cd5009925f51da89a574a348b72b7e30f33746c411e3e86882e6a9c"
+    },
+    "crescimento_arabidopsis_lunar.csv": {
+      "registros": 256,
+      "sha256": "9a5a86746b27388d723bb7ef92ee2233ba456803697a957ed58effb60cc443b4"
+    },
+    "genes_coordenados_sitio.csv": {
+      "registros": 42,
+      "sha256": "a00e8775e8719fda638aab7bff199188eaaa10a4c1bb4f129c975c348d609d84"
+    },
+    "genes_coordenados_morfologia.csv": {
+      "registros": 25,
+      "sha256": "e494b71a629a9068e3cb4d2004b9cf63b35e39d025c047f090435348c890e78c"
+    },
+    "genes_morfologia_estresse.csv": {
+      "registros": 1429,
+      "sha256": "8fad17594300acb8b47eae2bed6e2469d93535e89a0b28b7c4cab76a12fe9433"
+    },
+    "apollo17_geoquimica_normalizada.csv": {
+      "registros": 403,
+      "sha256": "009084d72345256532e43f0e236944c34b0e4bc62a7e7f7bf4f17b556f9b1e9c"
+    },
+    "perfis_substratos.csv": {
+      "registros": 4,
+      "sha256": "1f507c890d2cc7d58eb1d0b7e5e29ed774388033f1081c6bc64c662d05fa1a21"
+    },
+    "resumo_genes_morfologia.csv": {
+      "registros": 3,
+      "sha256": "992aa104e744054083df37687fd02afc46cf2fbe1f4a1401d31345a25ed1f20f"
+    }
+  },
+  "catalogo_sha256": "77b9c8fceb74fce2ee09fb0defa1cc3956bd9ccf73de410994071bea501bc8b4"
+}

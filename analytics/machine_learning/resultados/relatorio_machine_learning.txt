@@ -1,0 +1,212 @@
+
+============================================================
+RELATÓRIO DE MACHINE LEARNING — SPACEFARM BOX
+Classificação de Viabilidade Agrícola em Regolito Lunar
+============================================================
+
+1. Objetivo
+
+O objetivo desta etapa foi desenvolver um modelo de Machine Learning
+para classificar a viabilidade agrícola de Arabidopsis thaliana Col-0
+cultivada em regolito lunar real (amostras Apollo 11, 12 e 17) em
+comparação com o simulante terrestre JSC-1A.
+
+O rótulo alvo é a classe viabilidade_classe (binário):
+
+- NAO_VIAVEL (0): crescimento_relativo <= 60%
+- VIAVEL     (1): crescimento_relativo > 60%
+
+Onde crescimento_relativo = (diâmetro da planta / média do JSC-1A
+no mesmo dia experimental) × 100.
+
+
+2. Por que o dataset anterior (NASA POWER) era problemático
+
+O modelo anterior classificava risco_codigo, que foi gerado aplicando
+a função classificar_risco_terrestre às mesmas variáveis de entrada
+(temperatura, umidade, pressão, precipitação). Isso cria um rótulo
+circular: o modelo aprende a reproduzir um if/else determinístico,
+não padrões reais. Com 100% das regras conhecidas e sem ruído, qualquer
+algoritmo com capacidade suficiente atinge acurácia perfeita — o que
+demonstra reprodução de código, não aprendizado.
+
+viabilidade_classe resolve isso: o rótulo é derivado do diâmetro da
+roseta medido biologicamente, usando o controle JSC-1A como referência
+por dia experimental. As features são geoquímicas e fenológicas. O
+modelo precisa aprender que a combinação de composição do solo e
+estágio de maturidade prediz se a planta cresce o suficiente.
+
+
+3. Dataset Utilizado
+
+Arquivo: crescimento_arabidopsis_lunar.csv
+Fonte: Paul, Elardo e Ferl (2022), Communications Biology — regolito Apollo real
+
+Total de registros: 256
+
+Distribuição das classes:
+- NAO_VIAVEL (0): 126
+- VIAVEL     (1): 130
+
+Substratos: JSC-1A (controle), Apollo 11, Apollo 12, Apollo 17
+Placas experimentais: 4 (grupos para validação cruzada)
+Dias observados: 4 a 20
+
+
+4. Features de Entrada (14 variáveis)
+
+Fenológicas:
+- dia_experimento: dia do experimento (4-20)
+- maturidade_ordem: grau de maturidade do substrato (0-3)
+- hidrofobico_inicial: hidrofobicidade inicial do solo (0=não, 1=sim)
+
+Geoquímicas (óxidos em %):
+- sio2_pct, tio2_pct, al2o3_pct, cr2o3_pct, feo_pct, mno_pct,
+  mgo_pct, cao_pct, na2o_pct, k2o_pct, p2o5_pct
+
+Proibidas como feature (usadas para derivar o rótulo):
+- diametro_roseta_mm, crescimento_relativo, substrato_id como string
+
+Pré-processamento: cr2o3_pct e p2o5_pct imputados pela mediana
+(ausentes em 2 dos 4 substratos); hidrofobico_inicial convertido
+de booleano para inteiro.
+
+
+5. Validação: Leave-One-Plate-Out (LOPO)
+
+Com apenas 4 placas experimentais, usou-se GroupKFold(n_splits=4).
+Em cada fold, uma placa inteira é excluída do treino — nenhuma
+observação do grupo de teste participou do ajuste do modelo.
+O crescimento relativo e os rótulos do fold são calculados usando somente
+a média JSC-1A das placas de treino, sem incorporar o controle da placa
+reservada para teste.
+
+Esta estratégia é obrigatória porque observações da mesma placa
+são correlacionadas. Train/test split aleatório quebraria essa
+independência e inflaria artificialmente as métricas.
+
+Acurácia por fold:
+  Fold 1 (placa 1): 0.8125
+  Fold 2 (placa 2): 0.9844
+  Fold 3 (placa 3): 0.7188
+  Fold 4 (placa 4): 0.9688
+
+Com 4 folds, a base de validação é estreita mas honesta. As métricas
+refletem o aprendizado real de padrões geoquímico-fenológicos.
+
+
+6. Seleção de Hiperparâmetros
+
+GridSearchCV aninhado dentro de cada fold de treino (validação
+estratificada com 3 splits). Parâmetros buscados:
+- criterion: gini, entropy
+- max_depth: 3, 4, 5, 6
+- min_samples_split: 2, 8
+- min_samples_leaf: 1, 2, 4
+- class_weight: None, balanced
+
+Modelo final retreinado em todos os dados com GridSearchCV (5 folds):
+F1 macro médio na busca final: 0.8822
+
+Melhores hiperparâmetros:
+{
+  "ccp_alpha": 0.0,
+  "class_weight": null,
+  "criterion": "gini",
+  "max_depth": 4,
+  "max_features": null,
+  "max_leaf_nodes": null,
+  "min_impurity_decrease": 0.0,
+  "min_samples_leaf": 1,
+  "min_samples_split": 2,
+  "min_weight_fraction_leaf": 0.0,
+  "monotonic_cst": null,
+  "random_state": 42,
+  "splitter": "best"
+}
+
+
+7. Resultados (métricas LOPO — Out-of-Fold)
+
+Acurácia no treino (modelo final, todos os dados): 0.8906
+Acurácia LOPO (OOF agregado):                     0.8711
+Acurácia balanceada LOPO:                          0.8726
+F1 macro LOPO:                                     0.8702
+Recall NAO_VIAVEL (classe minoritária):            0.9683
+
+
+8. Relatório de Classificação (predições OOF)
+
+              precision    recall  f1-score   support
+
+  NAO_VIAVEL       0.81      0.97      0.88       126
+      VIAVEL       0.96      0.78      0.86       130
+
+    accuracy                           0.87       256
+   macro avg       0.88      0.87      0.87       256
+weighted avg       0.89      0.87      0.87       256
+
+
+
+9. Importância das Variáveis
+
+A variável mais importante: p2o5_pct
+
+Tabela de importância:
+
+           variavel  importancia
+           p2o5_pct     0.483687
+    dia_experimento     0.463586
+            feo_pct     0.035829
+           sio2_pct     0.015599
+          al2o3_pct     0.001300
+   maturidade_ordem     0.000000
+           tio2_pct     0.000000
+hidrofobico_inicial     0.000000
+            mno_pct     0.000000
+          cr2o3_pct     0.000000
+            mgo_pct     0.000000
+            cao_pct     0.000000
+           na2o_pct     0.000000
+            k2o_pct     0.000000
+
+
+10. Arquivos Gerados
+
+- modelo_arvore_decisao_spacefarm_box.pkl
+- scaler_spacefarm_box.pkl
+- metadados_modelo_ml.json
+- relatorio_machine_learning.txt
+- matriz_confusao_ml.png
+- importancia_variaveis_ml.png
+- arvore_decisao_spacefarm_box.png
+
+
+11. Interpretação Final
+
+Reformulação binária: a versão anterior usava 3 classes (INVIAVEL,
+COMPROMETIDO, VIAVEL). A classe INVIAVEL representava ~4% das amostras
+(≈10 registros), insuficientes para aprendizado com validação
+Leave-One-Plate-Out. Mais importante: a pergunta de missão é binária
+por natureza — o solo permite produção suficiente para consumo, ou não
+permite. COMPROMETIDO e INVIAVEL têm a mesma consequência operacional:
+a missão não pode depender daquele substrato como fonte de alimento.
+
+A Árvore de Decisão classifica viabilidade usando fronteiras retangulares
+no espaço de features: limiares simples em variáveis individuais como
+dia_experimento ou cao_pct. Essa interpretabilidade é valiosa para
+agrônomos que precisam entender quais características do solo lunar
+determinam a viabilidade.
+
+As métricas refletem aprendizado real: o modelo nunca viu as plantas
+da placa de teste durante o treino, e ainda assim consegue prever
+viabilidade com base apenas nas propriedades do solo e no estágio
+fenológico. Isso demonstra que há sinal geoquímico-fenológico detectável.
+
+Limitações honestas: com 4 placas, cada fold usa apenas 64 amostras
+de teste. A variabilidade entre folds é alta e as métricas não devem
+ser extrapoladas para substratos não observados, outras espécies ou
+condições de voo real. Uma validação operacional exige amostras
+independentes coletadas em missões futuras.
+
+============================================================

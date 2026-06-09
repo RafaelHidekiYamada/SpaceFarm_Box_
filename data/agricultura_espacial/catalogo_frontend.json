@@ -1,0 +1,110 @@
+{
+  "versao": "1.0.0",
+  "corpos_celestes": [
+    {
+      "id": "LUA",
+      "nome": "Lua",
+      "tipo": "SATELITE_NATURAL",
+      "modelo_disponivel": true,
+      "gravidade_relativa_terra": 0.165,
+      "temperatura_superficie_c_min": -173,
+      "temperatura_superficie_c_max": 127,
+      "atmosfera_externa": "EXOSFERA_MUITO_TENUE",
+      "gases_principais_exosfera": [
+        "HELIO",
+        "NEONIO",
+        "ARGONIO"
+      ],
+      "pressao_externa_categoria": "QUASE_VACUO",
+      "observacao": "A planta deve crescer em habitat pressurizado. Os dados do experimento foram obtidos na Terra, não na superfície lunar."
+    },
+    {
+      "id": "MARTE",
+      "nome": "Marte",
+      "modelo_disponivel": false,
+      "motivo": "Os datasets fornecidos não contêm curvas de crescimento em Marte."
+    }
+  ],
+  "sementes": [
+    {
+      "id": "ARABIDOPSIS_THALIANA_COL0",
+      "nome": "Arabidopsis thaliana Col-0",
+      "modelo_disponivel": true,
+      "dias_modelados": {
+        "min": 0,
+        "max": 20
+      },
+      "diametro_quantitativo_disponivel_a_partir_dia": 4
+    }
+  ],
+  "substratos": [
+    {
+      "id": "JSC1A",
+      "nome": "JSC-1A",
+      "amostra": "JSC-1A",
+      "tipo_material": "SIMULANTE_LUNAR_TERRESTRE",
+      "maturidade": "NAO_APLICAVEL",
+      "indice_estresse_dia20": 0.0
+    },
+    {
+      "id": "APOLLO_11",
+      "nome": "Apollo 11",
+      "amostra": "10084",
+      "tipo_material": "REGOLITO_LUNAR_REAL",
+      "maturidade": "MADURO",
+      "indice_estresse_dia20": 85.12
+    },
+    {
+      "id": "APOLLO_12",
+      "nome": "Apollo 12",
+      "amostra": "12070",
+      "tipo_material": "REGOLITO_LUNAR_REAL",
+      "maturidade": "SUBMADURO",
+      "indice_estresse_dia20": 53.88
+    },
+    {
+      "id": "APOLLO_17",
+      "nome": "Apollo 17",
+      "amostra": "70051",
+      "tipo_material": "REGOLITO_LUNAR_REAL",
+      "maturidade": "IMATURO",
+      "indice_estresse_dia20": 47.23
+    }
+  ],
+  "habitat_esp_simulado": {
+    "temperatura_interna_c_faixa": [
+      18,
+      28
+    ],
+    "umidade_ar_pct_faixa": [
+      40,
+      70
+    ],
+    "umidade_substrato_pct_faixa": [
+      40,
+      70
+    ],
+    "pressao_interna_hpa_faixa": [
+      950,
+      1050
+    ],
+    "co2_sensor_disponivel": false,
+    "radiacao_sensor_disponivel": false,
+    "nota": "As faixas são guardrails do projeto SpaceFarm Box. O artigo não publicou séries temporais de temperatura, umidade, pressão ou CO2."
+  },
+  "fontes_cientificas": [
+    {
+      "titulo": "Plants grown in Apollo lunar regolith present stress-associated transcriptomes",
+      "doi": "10.1038/s42003-022-03334-8",
+      "url": "https://www.nature.com/articles/s42003-022-03334-8"
+    },
+    {
+      "titulo": "NASA Moon Facts",
+      "url": "https://science.nasa.gov/moon/facts/"
+    },
+    {
+      "titulo": "NASA - The Moon's Atmosphere",
+      "url": "https://science.nasa.gov/moon/lunar-atmosphere/"
+    }
+  ]
+}

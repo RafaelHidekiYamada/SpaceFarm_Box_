@@ -1,0 +1,78 @@
+
+============================================================
+RELATÓRIO ESTATÍSTICO — SPACEFARM BOX
+============================================================
+
+1. Base de Dados Utilizada
+
+Foi utilizado o dataset real da NASA POWER, contendo dados ambientais diários da região de Guarulhos/SP. A base contém variáveis relacionadas à temperatura, umidade relativa do ar, pressão atmosférica e precipitação.
+
+O objetivo da análise é compreender o comportamento das variáveis ambientais e transformar esses dados em informações úteis para o projeto SpaceFarm Box, que simula uma solução cognitiva de monitoramento ambiental para estufa lunar e regiões remotas da Terra.
+
+Total de registros analisados: 365
+
+
+2. Variável Quantitativa Discreta Analisada
+
+A variável quantitativa discreta analisada foi risco_codigo, com os valores
+inteiros 0 (NORMAL), 1 (ATENÇÃO) e 2 (CRÍTICO). O rótulo risco_ambiental foi
+mantido na tabela apenas para facilitar a interpretação das categorias.
+
+O risco mais frequente na base foi: NORMAL.
+
+Quantidade de registros críticos: 25
+Percentual de registros críticos: 6.85%
+
+Essa informação é importante porque mostra a frequência de situações ambientais que poderiam exigir atenção ou intervenção do sistema SpaceFarm Box.
+
+
+3. Variável Contínua Analisada
+
+A variável contínua utilizada para tabela de frequência foi a temperatura.
+
+Temperatura média: 20.85 °C
+Temperatura mínima: 11.59 °C
+Temperatura máxima: 28.94 °C
+
+A análise da temperatura permite observar a variação térmica da região e avaliar como mudanças ambientais poderiam afetar um sistema de monitoramento automatizado.
+
+
+4. Medidas Descritivas
+
+Foram calculadas medidas de tendência central, dispersão e separatrizes para as variáveis:
+
+- Temperatura;
+- Umidade relativa do ar;
+- Pressão atmosférica;
+- Precipitação.
+
+Resumo geral:
+
+Temperatura média: 20.85 °C
+Umidade média do ar: 73.94 %
+Pressão média: 937.06 hPa
+Precipitação média: 2.03 mm/dia
+
+
+5. Interpretação Geral
+
+A análise estatística mostra que os dados ambientais reais apresentam variações relevantes ao longo do período analisado. Essas variações justificam o uso de sistemas inteligentes de monitoramento, principalmente em ambientes onde a estabilidade ambiental é essencial.
+
+No contexto do SpaceFarm Box, esses resultados ajudam a demonstrar como dados ambientais podem ser organizados, analisados e convertidos em inteligência acionável. Embora a base seja terrestre, ela funciona como referência real para validar a lógica do sistema e preparar os modelos de Machine Learning e Redes Neurais.
+
+A classificação de risco permite identificar padrões ambientais e apoiar decisões preventivas. Registros classificados como ATENÇÃO indicam condições próximas aos limites definidos, enquanto registros CRÍTICOS representam situações que exigiriam alerta e possível acionamento de protocolos de segurança.
+
+
+6. Arquivos Gerados
+
+Foram gerados os seguintes arquivos:
+
+- tabela_frequencia_discreta_risco.csv;
+- tabela_frequencia_continua_temperatura.csv;
+- medidas_estatisticas.csv;
+- grafico_distribuicao_risco.png;
+- grafico_histograma_temperatura.png;
+- relatorio_estatistico_spacefarm_box.txt;
+- relatorio_estatistico_spacefarm_box.pdf.
+
+============================================================

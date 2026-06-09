@@ -1,0 +1,49 @@
+RELATORIO ESTATISTICO - AGRICULTURA LUNAR
+================================================
+
+Escopo
+------
+Especie: Arabidopsis thaliana Columbia-0.
+Ambiente: habitat terrestre controlado, com regolito Apollo ou simulante JSC-1A.
+Janela observada: dias 4 a 20; o dia 13 nao possui fotografia e foi interpolado
+somente para calcular a area sob a curva.
+
+Principais resultados no dia 20
+-------------------------------
+JSC-1A: 19.70 +/- 2.89 mm.
+Apollo 11: 4.89 +/- 1.52 mm
+(24.8% do controle).
+Apollo 12: 9.50 +/- 3.23 mm
+(48.2% do controle).
+Apollo 17: 7.39 +/- 5.22 mm
+(37.5% do controle).
+
+Area media sob a curva (mm.dia)
+-------------------------------
+substrato_id
+APOLLO_11     63.247125
+APOLLO_12     92.842375
+APOLLO_17     85.901000
+JSC1A        193.465250
+
+Transcriptomica
+---------------
+fenotipo  genes_diferencialmente_expressos  media_abs_log2fc  genes_ros  genes_sal  genes_metal  genes_calor
+   LARGE                               152          3.247895         25         74           33            5
+   SMALL                               135          2.575407         23         22           16            4
+  SEVERE                              1323          2.064694        255        224          150           61
+
+Referencia geoquimica Apollo 17
+-------------------------------
+Foram normalizados 11 oxidos. A planilha ampla da missao nao
+identifica a amostra de plantio 70051 e, por isso, foi usada somente como
+referencia descritiva. A composicao vinculada ao modelo vem da tabela quimica
+suplementar especifica dos substratos.
+
+Limites de interpretacao
+------------------------
+Ha quatro placas experimentais e uma planta por poco de regolito Apollo. O
+controle JSC-1A no CSV esta agregado por placa. Os resultados sao associativos,
+nao demonstram causalidade entre um oxido isolado e o crescimento. Nao ha dados
+para outras especies, outros planetas, dias posteriores ao 20, vacuo lunar,
+radiacao, CO2 ou gravidade lunar durante o cultivo.

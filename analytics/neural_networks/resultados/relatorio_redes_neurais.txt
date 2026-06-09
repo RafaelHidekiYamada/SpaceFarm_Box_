@@ -1,0 +1,187 @@
+
+============================================================
+RELATÓRIO DE REDES NEURAIS — SPACEFARM BOX
+Classificação de Viabilidade Agrícola em Regolito Lunar
+============================================================
+
+1. Objetivo
+
+O objetivo desta etapa foi desenvolver uma Rede Neural Multicamadas (MLP)
+para classificar a viabilidade agrícola de Arabidopsis thaliana Col-0
+cultivada em regolito lunar real (Apollo 11, 12, 17) versus o controle
+terrestre JSC-1A, em duas classes (binário):
+
+- NAO_VIAVEL (0): crescimento_relativo <= 60%
+- VIAVEL     (1): crescimento_relativo > 60%
+
+
+2. Por que o dataset anterior (NASA POWER) era problemático
+
+O modelo anterior classificava risco_codigo, um rótulo gerado pela função
+classificar_risco_terrestre aplicada às mesmas variáveis de entrada. Isso
+cria um problema circular: o modelo aprende a reproduzir if/else deterministico,
+não padrões biológicos reais.
+
+viabilidade_classe corrige isso: o rótulo é derivado de medições biológicas
+reais (diâmetro da roseta), usando o controle JSC-1A como referência por dia
+experimental. As features são geoquímicas e fenológicas. A rede neural precisa
+aprender representações não-lineares contínuas que relacionem composição do
+solo e fenologia ao crescimento observado.
+
+
+3. Dataset Utilizado
+
+Arquivo: crescimento_arabidopsis_lunar.csv
+Fonte: Paul, Elardo e Ferl (2022), Communications Biology
+
+Total de registros: 256
+
+Distribuição das classes:
+- NAO_VIAVEL (0): 126
+- VIAVEL     (1): 130
+
+
+4. Features de Entrada (14 variáveis)
+
+Fenológicas: dia_experimento, maturidade_ordem, hidrofobico_inicial
+Geoquímicas: sio2_pct, tio2_pct, al2o3_pct, cr2o3_pct, feo_pct, mno_pct,
+             mgo_pct, cao_pct, na2o_pct, k2o_pct, p2o5_pct
+
+Pré-processamento: imputação mediana para cr2o3_pct e p2o5_pct (ausentes
+em 2 substratos); hidrofobico_inicial convertido para inteiro; StandardScaler
+aplicado dentro de cada fold para evitar leakage.
+
+
+5. Validação: Leave-One-Plate-Out (LOPO)
+
+Idêntica ao modelo de Árvore de Decisão: GroupKFold(n_splits=4) com
+groups=placa. Garante que observações da mesma placa não entrem no treino
+quando a placa está sendo testada. Os splits são exatamente os mesmos,
+tornando os resultados diretamente comparáveis.
+O controle JSC-1A usado para derivar os rótulos de cada fold contém somente
+as placas de treino.
+
+Acurácia por fold:
+  Fold 1 (placa 1): 0.7500
+  Fold 2 (placa 2): 0.9375
+  Fold 3 (placa 3): 0.6406
+  Fold 4 (placa 4): 0.9219
+
+
+6. Arquitetura da Rede Neural
+
+MLPClassifier com EarlyStopping (obrigatório pela rubrica):
+
+  hidden_layer_sizes = (64, 32)      — duas camadas ocultas
+  activation         = relu           — aprendizado não-linear
+  max_iter           = 500
+  early_stopping     = True           — interrompe se validação não melhorar
+  validation_fraction= 0.15           — 15% do treino para monitorar
+  n_iter_no_change   = 20             — patience de 20 épocas
+  random_state       = 42
+
+EarlyStopping monitora a acurácia de um subconjunto interno de validação
+(15% do treino de cada fold) e interrompe quando não há melhora por 20
+épocas consecutivas. Isso previne overfitting sem configuração manual
+de max_iter.
+
+Épocas executadas pelo modelo final: 24
+
+
+7. Comparação: MLP vs Árvore de Decisão
+
+Árvore de Decisão:
+- Aprende fronteiras retangulares no espaço de features
+- Cada decisão é um limiar em uma variável (ex: dia_experimento > 12)
+- Alta interpretabilidade; visualizável como grafo
+
+MLP:
+- Aprende representações não-lineares contínuas
+- Combinações ponderadas de todas as features em cada neurônio
+- Captura interações complexas entre óxidos e fenologia
+- Menos interpretável, mas potencialmente mais expressivo
+
+Qual é melhor para este problema: com apenas 256 amostras e 4 grupos,
+a vantagem do MLP depende de haver padrões não-lineares suficientes
+nos dados. A comparação das métricas LOPO abaixo indica qual modelo
+generalizou melhor entre placas para este dataset específico.
+
+
+8. Resultados (métricas LOPO — Out-of-Fold)
+
+Acurácia no treino (modelo final): 0.7891
+Acurácia LOPO (OOF agregado):      0.8125
+Acurácia balanceada LOPO:          0.8144
+F1 macro LOPO:                     0.8102
+Recall NAO_VIAVEL (minoria):       0.9365
+
+Interpretação sobre overfitting/underfitting:
+A diferença entre treino e validação LOPO ficou dentro de uma faixa aceitável, indicando que a rede generalizou razoavelmente entre placas.
+
+
+9. Relatório de Classificação (predições OOF)
+
+              precision    recall  f1-score   support
+
+  NAO_VIAVEL       0.75      0.94      0.83       126
+      VIAVEL       0.92      0.69      0.79       130
+
+    accuracy                           0.81       256
+   macro avg       0.83      0.81      0.81       256
+weighted avg       0.83      0.81      0.81       256
+
+
+
+10. Predição de Exemplo (Apollo 17, último registro)
+
+ dia_experimento  maturidade_ordem  hidrofobico_inicial  sio2_pct  tio2_pct  al2o3_pct  cr2o3_pct  feo_pct  mno_pct  mgo_pct  cao_pct  na2o_pct  k2o_pct  p2o5_pct
+              20                 1                    0      42.2      5.09       15.7      0.325     12.4     0.15     10.3     11.5      0.24     0.07     0.355
+
+Viabilidade prevista pelo MLP: NAO_VIAVEL
+Viabilidade real:              NAO_VIAVEL
+
+Probabilidades por classe:
+- NAO_VIAVEL: 0.5355
+- VIAVEL:     0.4645
+
+
+11. Arquivos Gerados
+
+- modelo_mlp_spacefarm_box.pkl
+- scaler_mlp_spacefarm_box.pkl
+- metadados_modelo_mlp.json
+- relatorio_redes_neurais.txt
+- grafico_loss_mlp.png
+- grafico_validacao_mlp.png
+- matriz_confusao_mlp.png
+- comparacao_acuracia_mlp.png
+
+
+12. Interpretação Final
+
+Reformulação binária: a versão anterior usava 3 classes (INVIAVEL,
+COMPROMETIDO, VIAVEL). A classe INVIAVEL representava ~4% das amostras
+(≈10 registros), insuficientes para aprendizado com validação
+Leave-One-Plate-Out. Mais importante: a pergunta de missão é binária
+por natureza — o solo permite produção suficiente para consumo, ou não
+permite. COMPROMETIDO e INVIAVEL têm a mesma consequência operacional:
+a missão não pode depender daquele substrato como fonte de alimento.
+
+A Rede Neural MLP aprende representações contínuas das combinações
+geoquímico-fenológicas. Cada neurônio na primeira camada (64 unidades)
+combina linearmente todas as 15 features; a ReLU introduz não-linearidade;
+a segunda camada (32 unidades) refina essas representações. Como o problema
+é binário, o MLPClassifier usa uma unidade de saída logística e converte o
+resultado nas probabilidades complementares de NAO_VIAVEL e VIAVEL.
+
+As métricas refletem aprendizado real: o modelo nunca viu as plantas
+da placa de teste durante o treino, e usa apenas composição do solo e
+fenologia para prever viabilidade. Isso demonstra que há sinal
+geoquímico-fenológico detectável no dataset Apollo.
+
+Limitações honestas: 256 amostras e 4 grupos são insuficientes para
+conclusões generalizáveis. As métricas LOPO são honestas mas têm alta
+variância entre folds. Validação operacional exige amostras independentes
+de missões futuras, outras espécies e condições de voo real.
+
+============================================================

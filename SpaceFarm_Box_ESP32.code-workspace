@@ -1,0 +1,21 @@
+{
+  "folders": [
+    {
+      "name": "SpaceFarm Box ESP32",
+      "path": "firmware/esp32"
+    }
+  ],
+  "settings": {
+    "C_Cpp.default.configurationProvider": "platformio.platformio-ide",
+    "C_Cpp.errorSquiggles": "enabled",
+    "files.associations": {
+      "*.ino": "cpp"
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "platformio.platformio-ide",
+      "wokwi.wokwi-vscode"
+    ]
+  }
+}
