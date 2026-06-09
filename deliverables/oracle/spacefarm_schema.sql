@@ -1,175 +1,523 @@
--- =================================================================
--- SpaceFarm Box — Modelo Relacional Oracle
--- Disciplina: Cognitive Data Science — Global Solution 2026.1
--- Turma de Fevereiro
--- Grupo:
---   Arthur Lins Ocanha       RM 570110
---   Lethícia Dias Pereira    RM 571431
---   Rafael Hideki Yamada     RM 571041
--- =================================================================
+SET SERVEROUTPUT ON;
 
--- Remover tabelas se já existirem (ordem inversa de FK)
+PROMPT ============================================================
+PROMPT 1) APAGANDO TABELAS ANTIGAS
+PROMPT ============================================================
+
 BEGIN
-    EXECUTE IMMEDIATE 'DROP TABLE PREDICAO_ML CASCADE CONSTRAINTS';
-EXCEPTION WHEN OTHERS THEN NULL;
-END;
-/
-BEGIN
-    EXECUTE IMMEDIATE 'DROP TABLE MEDICAO CASCADE CONSTRAINTS';
-EXCEPTION WHEN OTHERS THEN NULL;
-END;
-/
-BEGIN
-    EXECUTE IMMEDIATE 'DROP TABLE EXPERIMENTO CASCADE CONSTRAINTS';
-EXCEPTION WHEN OTHERS THEN NULL;
-END;
-/
-BEGIN
-    EXECUTE IMMEDIATE 'DROP TABLE PLANTA CASCADE CONSTRAINTS';
-EXCEPTION WHEN OTHERS THEN NULL;
-END;
-/
-BEGIN
-    EXECUTE IMMEDIATE 'DROP TABLE SUBSTRATO CASCADE CONSTRAINTS';
-EXCEPTION WHEN OTHERS THEN NULL;
+    EXECUTE IMMEDIATE 'DROP TABLE TB_ALERTA CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
 END;
 /
 
--- =================================================================
--- TABELA 1: SUBSTRATO
--- Armazena regolitos lunares reais (Apollo) e simulantes terrestres.
--- Fonte: Paul, Elardo e Ferl 2022 (Communications Biology)
--- =================================================================
-CREATE TABLE SUBSTRATO (
-    id_substrato       NUMBER(5)       PRIMARY KEY,
-    nome               VARCHAR2(100)   NOT NULL,
-    origem             VARCHAR2(200),
-    tipo               VARCHAR2(20)    NOT NULL,
-    feo_percentual      NUMBER(5,2),
-    sio2_percentual     NUMBER(5,2),
-    CONSTRAINT ck_substrato_tipo CHECK (
-        tipo IN ('LUNAR_REAL', 'SIMULANTE', 'CONCEITUAL')
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_PREDICAO_RISCO CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_LEITURA_SENSOR CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_SENSOR CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_CULTIVO CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_MODELO_IA CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_SUBSTRATO CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_SEMENTE CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_HABITAT CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TB_CORPO_CELESTE CASCADE CONSTRAINTS';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+PROMPT ============================================================
+PROMPT 2) CRIANDO TABELAS
+PROMPT ============================================================
+
+CREATE TABLE TB_CORPO_CELESTE (
+    ID_CORPO              NUMBER(10)      NOT NULL,
+    NOME_CORPO            VARCHAR2(80)    NOT NULL,
+    TIPO_CORPO            VARCHAR2(40)    NOT NULL,
+    GRAVIDADE_RELATIVA    NUMBER(5,2)     NOT NULL,
+    TEMP_MIN_C            NUMBER(6,2),
+    TEMP_MAX_C            NUMBER(6,2),
+    RADIACAO_CATEGORIA    VARCHAR2(30)    NOT NULL,
+    RECURSOS_DISPONIVEIS  VARCHAR2(300),
+    OBSERVACAO            VARCHAR2(300),
+
+    CONSTRAINT PK_CORPO_CELESTE PRIMARY KEY (ID_CORPO),
+    CONSTRAINT CK_CORPO_TIPO CHECK (
+        TIPO_CORPO IN ('LUA', 'PLANETA', 'ESTACAO_ESPACIAL', 'LUA_DE_PLANETA')
+    ),
+    CONSTRAINT CK_CORPO_RADIACAO CHECK (
+        RADIACAO_CATEGORIA IN ('BAIXA', 'MEDIA', 'ALTA', 'MUITO_ALTA')
     )
 );
 
--- =================================================================
--- TABELA 2: PLANTA
--- Espécies vegetais testadas em substrato extraterrestre.
--- =================================================================
-CREATE TABLE PLANTA (
-    id_planta              NUMBER(5)       PRIMARY KEY,
-    nome_cientifico        VARCHAR2(150)   NOT NULL,
-    nome_comum             VARCHAR2(100),
-    ecotipo                VARCHAR2(50),
-    ciclo_germinacao_dias  NUMBER(3)
+CREATE TABLE TB_HABITAT (
+    ID_HABITAT            NUMBER(10)      NOT NULL,
+    ID_CORPO              NUMBER(10)      NOT NULL,
+    NOME_HABITAT          VARCHAR2(100)   NOT NULL,
+    TIPO_HABITAT          VARCHAR2(60)    NOT NULL,
+    PRESSAO_ALVO_KPA      NUMBER(6,2)     NOT NULL,
+    TEMP_ALVO_C           NUMBER(5,2)     NOT NULL,
+    UMIDADE_ALVO_PCT      NUMBER(5,2)     NOT NULL,
+    STATUS_OPERACAO       VARCHAR2(30)    NOT NULL,
+    DESCRICAO             VARCHAR2(300),
+
+    CONSTRAINT PK_HABITAT PRIMARY KEY (ID_HABITAT),
+    CONSTRAINT FK_HABITAT_CORPO FOREIGN KEY (ID_CORPO)
+        REFERENCES TB_CORPO_CELESTE (ID_CORPO),
+    CONSTRAINT CK_HABITAT_STATUS CHECK (
+        STATUS_OPERACAO IN ('ATIVO', 'TESTE', 'MANUTENCAO', 'INATIVO')
+    )
 );
 
--- =================================================================
--- TABELA 3: EXPERIMENTO
--- Configuração de cada experimento (substrato + planta + metadados).
--- =================================================================
-CREATE TABLE EXPERIMENTO (
-    id_experimento  NUMBER(5)       PRIMARY KEY,
-    id_substrato    NUMBER(5)       NOT NULL,
-    id_planta       NUMBER(5)       NOT NULL,
-    data_inicio     DATE,
-    n_placas        NUMBER(3),
-    publicacao      VARCHAR2(250),
-    CONSTRAINT fk_exp_substrato FOREIGN KEY (id_substrato)
-        REFERENCES SUBSTRATO(id_substrato),
-    CONSTRAINT fk_exp_planta FOREIGN KEY (id_planta)
-        REFERENCES PLANTA(id_planta)
+CREATE TABLE TB_SEMENTE (
+    ID_SEMENTE            NUMBER(10)      NOT NULL,
+    NOME_SEMENTE          VARCHAR2(80)    NOT NULL,
+    NOME_CIENTIFICO       VARCHAR2(120),
+    CATEGORIA             VARCHAR2(50)    NOT NULL,
+    DIAS_GERMINACAO_MIN   NUMBER(4)       NOT NULL,
+    DIAS_GERMINACAO_MAX   NUMBER(4)       NOT NULL,
+    TEMP_IDEAL_MIN_C      NUMBER(5,2)     NOT NULL,
+    TEMP_IDEAL_MAX_C      NUMBER(5,2)     NOT NULL,
+    NECESSIDADE_HIDRICA   VARCHAR2(30)    NOT NULL,
+    TAXA_SUCESSO_PREVISTA NUMBER(5,2)     NOT NULL,
+
+    CONSTRAINT PK_SEMENTE PRIMARY KEY (ID_SEMENTE),
+    CONSTRAINT CK_SEMENTE_HIDRICA CHECK (
+        NECESSIDADE_HIDRICA IN ('BAIXA', 'MEDIA', 'ALTA', 'ADAPTATIVA')
+    )
 );
 
--- =================================================================
--- TABELA 4: MEDICAO
--- Medições biométricas reais por placa no dia 20.
--- O diâmetro é armazenado no banco como dado observado. Ele só é excluído das
--- features de treinamento do classificador para evitar data leakage.
--- =================================================================
-CREATE TABLE MEDICAO (
-    id_medicao            NUMBER(10)    PRIMARY KEY,
-    id_experimento        NUMBER(5)     NOT NULL,
-    id_placa              VARCHAR2(20),
-    dia_pos_germinacao    NUMBER(3),
-    diametro_roseta_mm    NUMBER(8,3)   NOT NULL,
-    fonte_dado            VARCHAR2(250) NOT NULL,
-    CONSTRAINT fk_med_exp FOREIGN KEY (id_experimento)
-        REFERENCES EXPERIMENTO(id_experimento),
-    CONSTRAINT ck_med_dia CHECK (dia_pos_germinacao BETWEEN 0 AND 20),
-    CONSTRAINT ck_med_diametro CHECK (diametro_roseta_mm >= 0)
+CREATE TABLE TB_SUBSTRATO (
+    ID_SUBSTRATO          NUMBER(10)      NOT NULL,
+    NOME_SUBSTRATO        VARCHAR2(100)   NOT NULL,
+    TIPO_SUBSTRATO        VARCHAR2(60)    NOT NULL,
+    COMPOSICAO            VARCHAR2(300)   NOT NULL,
+    PH_RECOMENDADO_MIN    NUMBER(4,2)     NOT NULL,
+    PH_RECOMENDADO_MAX    NUMBER(4,2)     NOT NULL,
+    RETENCAO_AGUA         VARCHAR2(30)    NOT NULL,
+    OBSERVACAO            VARCHAR2(300),
+
+    CONSTRAINT PK_SUBSTRATO PRIMARY KEY (ID_SUBSTRATO),
+    CONSTRAINT CK_SUBSTRATO_RETENCAO CHECK (
+        RETENCAO_AGUA IN ('BAIXA', 'MEDIA', 'ALTA')
+    )
 );
 
--- =================================================================
--- TABELA 5: PREDICAO_ML
--- Resultados do modelo treinado no Bloco 2 (Árvore F1=0.8702 / MLP F1=0.8102).
--- Rótulo binário: VIAVEL / NAO_VIAVEL.
--- Threshold: 60% crescimento relativo vs JSC-1A no mesmo dia.
--- =================================================================
-CREATE TABLE PREDICAO_ML (
-    id_predicao      NUMBER(10)    PRIMARY KEY,
-    id_medicao       NUMBER(10)    NOT NULL,
-    algoritmo        VARCHAR2(50),
-    rotulo_previsto  VARCHAR2(20),
-    rotulo_observado VARCHAR2(20),
-    probabilidade    NUMBER(5,4),
-    f1_score         NUMBER(5,4),
-    data_predicao    DATE          DEFAULT SYSDATE,
-    CONSTRAINT fk_pred_med FOREIGN KEY (id_medicao)
-        REFERENCES MEDICAO(id_medicao),
-    CONSTRAINT ck_rotulo_previsto CHECK (
-        rotulo_previsto IN ('VIAVEL', 'NAO_VIAVEL')
+CREATE TABLE TB_CULTIVO (
+    ID_CULTIVO            NUMBER(10)      NOT NULL,
+    ID_HABITAT            NUMBER(10)      NOT NULL,
+    ID_SEMENTE            NUMBER(10)      NOT NULL,
+    ID_SUBSTRATO          NUMBER(10)      NOT NULL,
+    DATA_PLANTIO          DATE            NOT NULL,
+    DATA_PREV_COLHEITA    DATE            NOT NULL,
+    ESTAGIO_ATUAL         VARCHAR2(30)    NOT NULL,
+    CRESCIMENTO_PCT       NUMBER(5,2)     NOT NULL,
+    STATUS_CULTIVO        VARCHAR2(30)    NOT NULL,
+    OBSERVACAO            VARCHAR2(300),
+
+    CONSTRAINT PK_CULTIVO PRIMARY KEY (ID_CULTIVO),
+    CONSTRAINT FK_CULTIVO_HABITAT FOREIGN KEY (ID_HABITAT)
+        REFERENCES TB_HABITAT (ID_HABITAT),
+    CONSTRAINT FK_CULTIVO_SEMENTE FOREIGN KEY (ID_SEMENTE)
+        REFERENCES TB_SEMENTE (ID_SEMENTE),
+    CONSTRAINT FK_CULTIVO_SUBSTRATO FOREIGN KEY (ID_SUBSTRATO)
+        REFERENCES TB_SUBSTRATO (ID_SUBSTRATO),
+    CONSTRAINT CK_CULTIVO_ESTAGIO CHECK (
+        ESTAGIO_ATUAL IN ('GERMINACAO', 'CRESCIMENTO', 'DESENVOLVIMENTO', 'COLHEITA')
     ),
-    CONSTRAINT ck_rotulo_observado CHECK (
-        rotulo_observado IN ('VIAVEL', 'NAO_VIAVEL')
-    ),
-    CONSTRAINT ck_probabilidade CHECK (probabilidade BETWEEN 0 AND 1)
+    CONSTRAINT CK_CULTIVO_STATUS CHECK (
+        STATUS_CULTIVO IN ('EM_ANDAMENTO', 'CONCLUIDO', 'PAUSADO', 'CANCELADO')
+    )
 );
 
--- =================================================================
--- INSERT INTO SUBSTRATO (5 registros)
--- =================================================================
-INSERT INTO SUBSTRATO VALUES (1, 'Regolito Apollo 11', 'Mare Tranquillitatis — Apollo 11, Jul 1969', 'LUNAR_REAL', 15.80, 42.10);
-INSERT INTO SUBSTRATO VALUES (2, 'Regolito Apollo 12', 'Oceanus Procellarum — Apollo 12, Nov 1969', 'LUNAR_REAL', 15.40, 46.60);
-INSERT INTO SUBSTRATO VALUES (3, 'Regolito Apollo 17', 'Taurus-Littrow — Apollo 17, Dez 1972', 'LUNAR_REAL', 12.40, 42.20);
-INSERT INTO SUBSTRATO VALUES (4, 'JSC-1A Simulant', 'Simulante lunar — cinza vulcânica do Arizona, EUA', 'SIMULANTE', 9.81, 49.10);
-INSERT INTO SUBSTRATO VALUES (5, 'Substrato conceitual SpaceFarm', 'Cenário sem validação experimental; não usado pelos modelos', 'CONCEITUAL', NULL, NULL);
+CREATE TABLE TB_SENSOR (
+    ID_SENSOR             NUMBER(10)      NOT NULL,
+    ID_HABITAT            NUMBER(10)      NOT NULL,
+    NOME_SENSOR           VARCHAR2(100)   NOT NULL,
+    TIPO_SENSOR           VARCHAR2(50)    NOT NULL,
+    UNIDADE_MEDIDA        VARCHAR2(20)    NOT NULL,
+    STATUS_SENSOR         VARCHAR2(30)    NOT NULL,
 
--- =================================================================
--- INSERT INTO PLANTA (5 registros)
--- =================================================================
-INSERT INTO PLANTA VALUES (1, 'Arabidopsis thaliana', 'Arabidopsis', 'Columbia-0 (Col-0)', 5);
-INSERT INTO PLANTA VALUES (2, 'Triticum aestivum', 'Trigo Comum', 'Chinese Spring', 7);
-INSERT INTO PLANTA VALUES (3, 'Lactuca sativa', 'Alface', 'Butterhead', 3);
-INSERT INTO PLANTA VALUES (4, 'Solanum lycopersicum', 'Tomate Cereja', 'Micro-Tom', 7);
-INSERT INTO PLANTA VALUES (5, 'Chenopodium quinoa', 'Quinoa', 'Atlas', 5);
+    CONSTRAINT PK_SENSOR PRIMARY KEY (ID_SENSOR),
+    CONSTRAINT FK_SENSOR_HABITAT FOREIGN KEY (ID_HABITAT)
+        REFERENCES TB_HABITAT (ID_HABITAT),
+    CONSTRAINT CK_SENSOR_STATUS CHECK (
+        STATUS_SENSOR IN ('ATIVO', 'TESTE', 'MANUTENCAO', 'FALHA', 'INATIVO')
+    )
+);
 
--- =================================================================
--- INSERT INTO EXPERIMENTO (5 registros)
--- =================================================================
-INSERT INTO EXPERIMENTO VALUES (1, 1, 1, NULL, 4, 'Paul, Elardo e Ferl 2022 — Apollo 11');
-INSERT INTO EXPERIMENTO VALUES (2, 2, 1, NULL, 4, 'Paul, Elardo e Ferl 2022 — Apollo 12');
-INSERT INTO EXPERIMENTO VALUES (3, 3, 1, NULL, 4, 'Paul, Elardo e Ferl 2022 — Apollo 17');
-INSERT INTO EXPERIMENTO VALUES (4, 4, 1, NULL, 4, 'Paul, Elardo e Ferl 2022 — JSC-1A Controle');
-INSERT INTO EXPERIMENTO VALUES (5, 3, 1, DATE '2026-06-01', 1, 'SpaceFarm Box — Simulacao Computacional GS 2026.1');
+CREATE TABLE TB_LEITURA_SENSOR (
+    ID_LEITURA            NUMBER(10)      NOT NULL,
+    ID_SENSOR             NUMBER(10)      NOT NULL,
+    ID_CULTIVO            NUMBER(10)      NOT NULL,
+    DATA_HORA             DATE            NOT NULL,
+    VALOR_MEDIDO          NUMBER(10,2)    NOT NULL,
+    ORIGEM_DADO           VARCHAR2(60)    NOT NULL,
+    QUALIDADE_DADO        VARCHAR2(30)    NOT NULL,
 
--- =================================================================
--- INSERT INTO MEDICAO (5 registros reais — dia 20)
--- Fonte: crescimento_arabidopsis_lunar.csv, derivado do suplemento MOESM7.
--- =================================================================
-INSERT INTO MEDICAO VALUES (1, 1, 'AP11_PLACA_1', 20, 6.911, 'Paul et al. 2022 — MOESM7');
-INSERT INTO MEDICAO VALUES (2, 2, 'AP12_PLACA_1', 20, 8.453, 'Paul et al. 2022 — MOESM7');
-INSERT INTO MEDICAO VALUES (3, 3, 'AP17_PLACA_1', 20, 3.221, 'Paul et al. 2022 — MOESM7');
-INSERT INTO MEDICAO VALUES (4, 4, 'JSC1A_PLACA_1', 20, 21.470, 'Paul et al. 2022 — MOESM7');
-INSERT INTO MEDICAO VALUES (5, 3, 'AP17_PLACA_2', 20, 14.884, 'Paul et al. 2022 — MOESM7');
+    CONSTRAINT PK_LEITURA_SENSOR PRIMARY KEY (ID_LEITURA),
+    CONSTRAINT FK_LEITURA_SENSOR FOREIGN KEY (ID_SENSOR)
+        REFERENCES TB_SENSOR (ID_SENSOR),
+    CONSTRAINT FK_LEITURA_CULTIVO FOREIGN KEY (ID_CULTIVO)
+        REFERENCES TB_CULTIVO (ID_CULTIVO),
+    CONSTRAINT CK_LEITURA_QUALIDADE CHECK (
+        QUALIDADE_DADO IN ('VALIDO', 'SUSPEITO', 'INVALIDO')
+    )
+);
 
--- =================================================================
--- INSERT INTO PREDICAO_ML (5 inferências reproduzidas pelo modelo versionado)
--- =================================================================
-INSERT INTO PREDICAO_ML VALUES (1, 1, 'DecisionTree', 'NAO_VIAVEL', 'NAO_VIAVEL', 1.0000, 0.8702, DATE '2026-06-09');
-INSERT INTO PREDICAO_ML VALUES (2, 2, 'DecisionTree', 'NAO_VIAVEL', 'NAO_VIAVEL', 0.7727, 0.8702, DATE '2026-06-09');
-INSERT INTO PREDICAO_ML VALUES (3, 3, 'DecisionTree', 'NAO_VIAVEL', 'NAO_VIAVEL', 0.7727, 0.8702, DATE '2026-06-09');
-INSERT INTO PREDICAO_ML VALUES (4, 4, 'DecisionTree', 'VIAVEL', 'VIAVEL', 1.0000, 0.8702, DATE '2026-06-09');
-INSERT INTO PREDICAO_ML VALUES (5, 5, 'DecisionTree', 'NAO_VIAVEL', 'VIAVEL', 0.7727, 0.8702, DATE '2026-06-09');
+CREATE TABLE TB_MODELO_IA (
+    ID_MODELO             NUMBER(10)      NOT NULL,
+    NOME_MODELO           VARCHAR2(100)   NOT NULL,
+    ALGORITMO             VARCHAR2(80)    NOT NULL,
+    OBJETIVO_MODELO       VARCHAR2(200)   NOT NULL,
+    DATA_TREINAMENTO      DATE            NOT NULL,
+    ACURACIA_PCT          NUMBER(5,2),
+    STATUS_MODELO         VARCHAR2(30)    NOT NULL,
+
+    CONSTRAINT PK_MODELO_IA PRIMARY KEY (ID_MODELO),
+    CONSTRAINT CK_MODELO_STATUS CHECK (
+        STATUS_MODELO IN ('VALIDADO', 'EM_TESTE', 'ARQUIVADO')
+    )
+);
+
+CREATE TABLE TB_PREDICAO_RISCO (
+    ID_PREDICAO           NUMBER(10)      NOT NULL,
+    ID_MODELO             NUMBER(10)      NOT NULL,
+    ID_CULTIVO            NUMBER(10)      NOT NULL,
+    DATA_PREDICAO         DATE            NOT NULL,
+    RISCO_PREVISTO        VARCHAR2(30)    NOT NULL,
+    PROBABILIDADE_PCT     NUMBER(5,2)     NOT NULL,
+    RECOMENDACAO_IA       VARCHAR2(400)   NOT NULL,
+
+    CONSTRAINT PK_PREDICAO_RISCO PRIMARY KEY (ID_PREDICAO),
+    CONSTRAINT FK_PREDICAO_MODELO FOREIGN KEY (ID_MODELO)
+        REFERENCES TB_MODELO_IA (ID_MODELO),
+    CONSTRAINT FK_PREDICAO_CULTIVO FOREIGN KEY (ID_CULTIVO)
+        REFERENCES TB_CULTIVO (ID_CULTIVO),
+    CONSTRAINT CK_PREDICAO_RISCO CHECK (
+        RISCO_PREVISTO IN ('NORMAL', 'ATENCAO', 'CRITICO')
+    )
+);
+
+CREATE TABLE TB_ALERTA (
+    ID_ALERTA             NUMBER(10)      NOT NULL,
+    ID_PREDICAO           NUMBER(10)      NOT NULL,
+    NIVEL_ALERTA          VARCHAR2(30)    NOT NULL,
+    MENSAGEM_ALERTA       VARCHAR2(300)   NOT NULL,
+    ACAO_RECOMENDADA      VARCHAR2(400)   NOT NULL,
+    DATA_ALERTA           DATE            NOT NULL,
+    STATUS_ALERTA         VARCHAR2(30)    NOT NULL,
+
+    CONSTRAINT PK_ALERTA PRIMARY KEY (ID_ALERTA),
+    CONSTRAINT FK_ALERTA_PREDICAO FOREIGN KEY (ID_PREDICAO)
+        REFERENCES TB_PREDICAO_RISCO (ID_PREDICAO),
+    CONSTRAINT CK_ALERTA_NIVEL CHECK (
+        NIVEL_ALERTA IN ('NORMAL', 'ATENCAO', 'CRITICO')
+    ),
+    CONSTRAINT CK_ALERTA_STATUS CHECK (
+        STATUS_ALERTA IN ('ABERTO', 'EM_ANALISE', 'RESOLVIDO')
+    )
+);
+
+PROMPT ============================================================
+PROMPT 3) INSERINDO DADOS
+PROMPT ============================================================
+
+INSERT INTO TB_CORPO_CELESTE VALUES
+(1, 'Lua', 'LUA', 0.16, -150, 110, 'ALTA', 'Gelo polar, regolito e energia solar por ciclos', 'Ambiente prioritario para simulacao de estufa lunar');
+
+INSERT INTO TB_CORPO_CELESTE VALUES
+(2, 'Marte', 'PLANETA', 0.38, -125, 20, 'ALTA', 'CO2 atmosferico, gelo subterraneo e regolito marciano', 'Ambiente para teste de agricultura marciana');
+
+INSERT INTO TB_CORPO_CELESTE VALUES
+(3, 'Estacao Espacial', 'ESTACAO_ESPACIAL', 0.00, 18, 28, 'MEDIA', 'Atmosfera controlada, agua reciclada e energia orbital', 'Ambiente de microgravidade');
+
+INSERT INTO TB_CORPO_CELESTE VALUES
+(4, 'Europa', 'LUA_DE_PLANETA', 0.13, -160, -100, 'MUITO_ALTA', 'Gelo superficial e oceano subsuperficial hipotetico', 'Ambiente extremo para pesquisa futura');
+
+INSERT INTO TB_CORPO_CELESTE VALUES
+(5, 'Tita', 'LUA_DE_PLANETA', 0.14, -179, -179, 'MEDIA', 'Compostos organicos, metano e atmosfera densa', 'Ambiente experimental bioadaptativo');
+
+INSERT INTO TB_HABITAT VALUES
+(1, 1, 'SF-7 Hydro Lunar', 'HIDROPONICO', 101.30, 22.00, 62.00, 'ATIVO', 'Modulo principal de cultivo lunar');
+
+INSERT INTO TB_HABITAT VALUES
+(2, 2, 'Mars Green Lab', 'REGOLITO_TRATADO', 98.00, 24.00, 58.00, 'ATIVO', 'Modulo experimental para Marte');
+
+INSERT INTO TB_HABITAT VALUES
+(3, 3, 'Orbital Veggie Box', 'MICROGRAVIDADE', 101.30, 23.00, 60.00, 'TESTE', 'Modulo orbital para microverdes');
+
+INSERT INTO TB_HABITAT VALUES
+(4, 4, 'Europa Ice Farm', 'AMBIENTE_EXTREMO', 102.00, 21.00, 55.00, 'TESTE', 'Modulo conceitual para Europa');
+
+INSERT INTO TB_HABITAT VALUES
+(5, 5, 'Titan Organic Pod', 'BIOADAPTATIVO', 100.50, 20.00, 50.00, 'MANUTENCAO', 'Modulo conceitual para Tita');
+
+INSERT INTO TB_SEMENTE VALUES
+(1, 'Alface', 'Lactuca sativa', 'HORTALICA', 2, 3, 18, 24, 'MEDIA', 92);
+
+INSERT INTO TB_SEMENTE VALUES
+(2, 'Tomate', 'Solanum lycopersicum', 'FRUTO', 5, 10, 20, 28, 'ALTA', 84);
+
+INSERT INTO TB_SEMENTE VALUES
+(3, 'Batata', 'Solanum tuberosum', 'TUBERCULO', 12, 18, 15, 23, 'MEDIA', 78);
+
+INSERT INTO TB_SEMENTE VALUES
+(4, 'Trigo', 'Triticum aestivum', 'CEREAL', 3, 7, 16, 24, 'MEDIA', 81);
+
+INSERT INTO TB_SEMENTE VALUES
+(5, 'Microverdes', 'Mix experimental', 'MICROVERDE', 1, 3, 18, 24, 'BAIXA', 96);
+
+INSERT INTO TB_SEMENTE VALUES
+(6, 'Arabidopsis lunar', 'Arabidopsis thaliana', 'EXPERIMENTAL', 2, 5, 18, 23, 'BAIXA', 88);
+
+INSERT INTO TB_SUBSTRATO VALUES
+(1, 'Hidrogel nutritivo', 'HIDROPONICO', 'Agua, sais minerais e suporte polimerico', 5.80, 6.80, 'ALTA', 'Substrato usado em sistemas fechados');
+
+INSERT INTO TB_SUBSTRATO VALUES
+(2, 'Regolito lunar tratado', 'REGOLITO_TRATADO', 'Simulante de regolito lunar, materia organica e nutrientes', 6.00, 7.20, 'MEDIA', 'Substrato ligado ao ambiente lunar');
+
+INSERT INTO TB_SUBSTRATO VALUES
+(3, 'Regolito marciano tratado', 'REGOLITO_TRATADO', 'Simulante marciano, perlita e solucao nutritiva', 5.80, 7.00, 'MEDIA', 'Substrato ligado ao ambiente marciano');
+
+INSERT INTO TB_SUBSTRATO VALUES
+(4, 'Fibra de coco orbital', 'ORGANICO', 'Fibra vegetal esterilizada e nutrientes solubilizados', 5.50, 6.50, 'ALTA', 'Alternativa leve para estacao espacial');
+
+INSERT INTO TB_SUBSTRATO VALUES
+(5, 'Substrato bioadaptativo', 'EXPERIMENTAL', 'Compostos organicos sinteticos e matriz experimental', 6.20, 7.40, 'BAIXA', 'Substrato para plantas experimentais');
+
+INSERT INTO TB_CULTIVO VALUES
+(1, 1, 1, 1, DATE '2026-06-01', DATE '2026-07-15', 'CRESCIMENTO', 62.50, 'EM_ANDAMENTO', 'Alface em hidroponia lunar');
+
+INSERT INTO TB_CULTIVO VALUES
+(2, 2, 2, 3, DATE '2026-06-02', DATE '2026-08-20', 'DESENVOLVIMENTO', 48.30, 'EM_ANDAMENTO', 'Tomate em modulo marciano');
+
+INSERT INTO TB_CULTIVO VALUES
+(3, 3, 5, 4, DATE '2026-06-03', DATE '2026-06-21', 'COLHEITA', 96.00, 'EM_ANDAMENTO', 'Microverdes em ambiente orbital');
+
+INSERT INTO TB_CULTIVO VALUES
+(4, 1, 4, 2, DATE '2026-06-04', DATE '2026-08-28', 'GERMINACAO', 8.40, 'EM_ANDAMENTO', 'Trigo em regolito lunar tratado');
+
+INSERT INTO TB_CULTIVO VALUES
+(5, 4, 6, 5, DATE '2026-06-05', DATE '2026-09-20', 'CRESCIMENTO', 34.20, 'PAUSADO', 'Arabidopsis em modulo experimental');
+
+INSERT INTO TB_SENSOR VALUES
+(1, 1, 'Sensor Temperatura Interna', 'TEMPERATURA', 'C', 'ATIVO');
+
+INSERT INTO TB_SENSOR VALUES
+(2, 1, 'Sensor Umidade do Ar', 'UMIDADE_AR', '%', 'ATIVO');
+
+INSERT INTO TB_SENSOR VALUES
+(3, 1, 'Sensor Nivel de Agua', 'NIVEL_AGUA', '%', 'ATIVO');
+
+INSERT INTO TB_SENSOR VALUES
+(4, 1, 'Sensor Radiacao', 'RADIACAO', '%', 'ATIVO');
+
+INSERT INTO TB_SENSOR VALUES
+(5, 2, 'Sensor Nutrientes', 'NUTRIENTES', '%', 'ATIVO');
+
+INSERT INTO TB_SENSOR VALUES
+(6, 2, 'Sensor Pressao Interna', 'PRESSAO', 'kPa', 'ATIVO');
+
+INSERT INTO TB_SENSOR VALUES
+(7, 3, 'Sensor Oxigenio Produzido', 'OXIGENIO', '%', 'TESTE');
+
+INSERT INTO TB_SENSOR VALUES
+(8, 3, 'Sensor CO2 Consumido', 'CO2', 'kg/dia', 'ATIVO');
+
+INSERT INTO TB_LEITURA_SENSOR VALUES
+(1, 1, 1, TO_DATE('2026-06-10 08:00:00', 'YYYY-MM-DD HH24:MI:SS'), 22.40, 'SPACEFARM_BOX', 'VALIDO');
+
+INSERT INTO TB_LEITURA_SENSOR VALUES
+(2, 2, 1, TO_DATE('2026-06-10 08:01:00', 'YYYY-MM-DD HH24:MI:SS'), 62.00, 'SPACEFARM_BOX', 'VALIDO');
+
+INSERT INTO TB_LEITURA_SENSOR VALUES
+(3, 3, 1, TO_DATE('2026-06-10 08:02:00', 'YYYY-MM-DD HH24:MI:SS'), 78.00, 'SPACEFARM_BOX', 'VALIDO');
+
+INSERT INTO TB_LEITURA_SENSOR VALUES
+(4, 4, 1, TO_DATE('2026-06-10 08:03:00', 'YYYY-MM-DD HH24:MI:SS'), 74.00, 'SPACEFARM_BOX', 'VALIDO');
+
+INSERT INTO TB_LEITURA_SENSOR VALUES
+(5, 5, 2, TO_DATE('2026-06-10 08:04:00', 'YYYY-MM-DD HH24:MI:SS'), 86.00, 'SPACEFARM_BOX', 'VALIDO');
+
+INSERT INTO TB_LEITURA_SENSOR VALUES
+(6, 6, 2, TO_DATE('2026-06-10 08:05:00', 'YYYY-MM-DD HH24:MI:SS'), 98.30, 'SPACEFARM_BOX', 'VALIDO');
+
+INSERT INTO TB_LEITURA_SENSOR VALUES
+(7, 7, 3, TO_DATE('2026-06-10 08:06:00', 'YYYY-MM-DD HH24:MI:SS'), 22.80, 'SPACEFARM_BOX', 'VALIDO');
+
+INSERT INTO TB_LEITURA_SENSOR VALUES
+(8, 8, 3, TO_DATE('2026-06-10 08:07:00', 'YYYY-MM-DD HH24:MI:SS'), 1.45, 'SPACEFARM_BOX', 'VALIDO');
+
+INSERT INTO TB_MODELO_IA VALUES
+(1, 'Luna AI Decision Tree', 'ARVORE_DECISAO', 'Classificar risco ambiental da estufa', DATE '2026-06-01', 91.40, 'VALIDADO');
+
+INSERT INTO TB_MODELO_IA VALUES
+(2, 'Luna AI MLP', 'REDE_NEURAL_MLP', 'Prever risco e produtividade do cultivo', DATE '2026-06-02', 88.70, 'VALIDADO');
+
+INSERT INTO TB_MODELO_IA VALUES
+(3, 'Luna AI Regras Ambientais', 'REGRAS_CONDICIONAIS', 'Aplicar regras locais de seguranca', DATE '2026-06-03', 95.00, 'VALIDADO');
+
+INSERT INTO TB_MODELO_IA VALUES
+(4, 'Luna AI KNN Ambiental', 'KNN', 'Comparar leituras com padroes historicos', DATE '2026-06-04', 79.30, 'EM_TESTE');
+
+INSERT INTO TB_MODELO_IA VALUES
+(5, 'Luna AI Regressao Logistica', 'REGRESSAO_LOGISTICA', 'Estimar probabilidade de alerta', DATE '2026-06-05', 82.60, 'EM_TESTE');
+
+INSERT INTO TB_PREDICAO_RISCO VALUES
+(1, 1, 1, TO_DATE('2026-06-10 08:10:00', 'YYYY-MM-DD HH24:MI:SS'), 'NORMAL', 94.20, 'Manter irrigacao automatica e ciclo de iluminacao atual.');
+
+INSERT INTO TB_PREDICAO_RISCO VALUES
+(2, 2, 2, TO_DATE('2026-06-10 08:11:00', 'YYYY-MM-DD HH24:MI:SS'), 'ATENCAO', 76.80, 'Revisar radiacao simulada e ajustar blindagem do modulo marciano.');
+
+INSERT INTO TB_PREDICAO_RISCO VALUES
+(3, 3, 3, TO_DATE('2026-06-10 08:12:00', 'YYYY-MM-DD HH24:MI:SS'), 'NORMAL', 96.30, 'Microverdes proximos da colheita; manter parametros estaveis.');
+
+INSERT INTO TB_PREDICAO_RISCO VALUES
+(4, 1, 4, TO_DATE('2026-06-10 08:13:00', 'YYYY-MM-DD HH24:MI:SS'), 'ATENCAO', 71.50, 'Monitorar germinacao do trigo e revisar umidade do substrato.');
+
+INSERT INTO TB_PREDICAO_RISCO VALUES
+(5, 2, 5, TO_DATE('2026-06-10 08:14:00', 'YYYY-MM-DD HH24:MI:SS'), 'CRITICO', 91.10, 'Pausar experimento, reduzir radiacao e revisar pressurizacao do modulo.');
+
+INSERT INTO TB_ALERTA VALUES
+(1, 1, 'NORMAL', 'Cultivo lunar de alface dentro dos parametros.', 'Manter monitoramento automatico.', TO_DATE('2026-06-10 08:15:00', 'YYYY-MM-DD HH24:MI:SS'), 'RESOLVIDO');
+
+INSERT INTO TB_ALERTA VALUES
+(2, 2, 'ATENCAO', 'Radiacao do modulo marciano acima do ideal.', 'Reforcar blindagem e reduzir exposicao da cultura.', TO_DATE('2026-06-10 08:16:00', 'YYYY-MM-DD HH24:MI:SS'), 'EM_ANALISE');
+
+INSERT INTO TB_ALERTA VALUES
+(3, 3, 'NORMAL', 'Microverdes em estagio de colheita.', 'Planejar coleta e registrar produtividade.', TO_DATE('2026-06-10 08:17:00', 'YYYY-MM-DD HH24:MI:SS'), 'RESOLVIDO');
+
+INSERT INTO TB_ALERTA VALUES
+(4, 4, 'ATENCAO', 'Germinacao do trigo abaixo da curva prevista.', 'Ajustar umidade e verificar temperatura interna.', TO_DATE('2026-06-10 08:18:00', 'YYYY-MM-DD HH24:MI:SS'), 'ABERTO');
+
+INSERT INTO TB_ALERTA VALUES
+(5, 5, 'CRITICO', 'Modulo Europa Ice Farm com risco critico.', 'Acionar protocolo de seguranca e pausar cultivo.', TO_DATE('2026-06-10 08:19:00', 'YYYY-MM-DD HH24:MI:SS'), 'ABERTO');
 
 COMMIT;
+
+PROMPT ============================================================
+PROMPT 4) CONSULTAS DE EVIDENCIA
+PROMPT ============================================================
+
+-- =====================================================================
+-- SPACEFARM BOX / LUNAGUARD AI
+-- CONSULTAS PARA PRINTS DE EVIDENCIA
+-- Arquivo: 03_consultas_evidencias.sql
+-- =====================================================================
+
+-- 1) Quantidade de registros por tabela
+SELECT 'TB_CORPO_CELESTE' AS TABELA, COUNT(*) AS REGISTROS FROM TB_CORPO_CELESTE
+UNION ALL SELECT 'TB_HABITAT', COUNT(*) FROM TB_HABITAT
+UNION ALL SELECT 'TB_SEMENTE', COUNT(*) FROM TB_SEMENTE
+UNION ALL SELECT 'TB_SUBSTRATO', COUNT(*) FROM TB_SUBSTRATO
+UNION ALL SELECT 'TB_CULTIVO', COUNT(*) FROM TB_CULTIVO
+UNION ALL SELECT 'TB_SENSOR', COUNT(*) FROM TB_SENSOR
+UNION ALL SELECT 'TB_LEITURA_SENSOR', COUNT(*) FROM TB_LEITURA_SENSOR
+UNION ALL SELECT 'TB_MODELO_IA', COUNT(*) FROM TB_MODELO_IA
+UNION ALL SELECT 'TB_PREDICAO_RISCO', COUNT(*) FROM TB_PREDICAO_RISCO
+UNION ALL SELECT 'TB_ALERTA', COUNT(*) FROM TB_ALERTA;
+
+-- 2) Cultivos com ambiente, habitat, semente e substrato
+SELECT
+    C.ID_CULTIVO,
+    CC.NOME_CORPO,
+    H.NOME_HABITAT,
+    S.NOME_SEMENTE,
+    SUB.NOME_SUBSTRATO,
+    C.ESTAGIO_ATUAL,
+    C.CRESCIMENTO_PCT,
+    C.STATUS_CULTIVO
+FROM TB_CULTIVO C
+INNER JOIN TB_HABITAT H ON C.ID_HABITAT = H.ID_HABITAT
+INNER JOIN TB_CORPO_CELESTE CC ON H.ID_CORPO = CC.ID_CORPO
+INNER JOIN TB_SEMENTE S ON C.ID_SEMENTE = S.ID_SEMENTE
+INNER JOIN TB_SUBSTRATO SUB ON C.ID_SUBSTRATO = SUB.ID_SUBSTRATO
+ORDER BY C.ID_CULTIVO;
+
+-- 3) Leituras dos sensores com cultivo
+SELECT
+    L.ID_LEITURA,
+    S.NOME_SENSOR,
+    S.TIPO_SENSOR,
+    L.VALOR_MEDIDO,
+    S.UNIDADE_MEDIDA,
+    L.DATA_HORA,
+    L.QUALIDADE_DADO
+FROM TB_LEITURA_SENSOR L
+INNER JOIN TB_SENSOR S ON L.ID_SENSOR = S.ID_SENSOR
+ORDER BY L.ID_LEITURA;
+
+-- 4) Predicoes de risco da Luna AI
+SELECT
+    P.ID_PREDICAO,
+    M.NOME_MODELO,
+    M.ALGORITMO,
+    P.RISCO_PREVISTO,
+    P.PROBABILIDADE_PCT,
+    P.RECOMENDACAO_IA
+FROM TB_PREDICAO_RISCO P
+INNER JOIN TB_MODELO_IA M ON P.ID_MODELO = M.ID_MODELO
+ORDER BY P.ID_PREDICAO;
+
+-- 5) Alertas abertos ou em analise
+SELECT
+    A.ID_ALERTA,
+    A.NIVEL_ALERTA,
+    A.MENSAGEM_ALERTA,
+    A.ACAO_RECOMENDADA,
+    A.STATUS_ALERTA
+FROM TB_ALERTA A
+WHERE A.STATUS_ALERTA IN ('ABERTO', 'EM_ANALISE')
+ORDER BY A.ID_ALERTA;
+
+-- 6) Media das leituras por tipo de sensor
+SELECT
+    S.TIPO_SENSOR,
+    ROUND(AVG(L.VALOR_MEDIDO), 2) AS MEDIA_VALOR
+FROM TB_LEITURA_SENSOR L
+INNER JOIN TB_SENSOR S ON L.ID_SENSOR = S.ID_SENSOR
+GROUP BY S.TIPO_SENSOR
+ORDER BY S.TIPO_SENSOR;
+
+PROMPT ============================================================
+PROMPT SCRIPT FINALIZADO COM SUCESSO
+PROMPT ============================================================
