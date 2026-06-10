@@ -9,6 +9,8 @@ Foi utilizado o dataset real da NASA POWER, contendo dados ambientais diários d
 
 O objetivo da análise é compreender o comportamento das variáveis ambientais e transformar esses dados em informações úteis para o projeto SpaceFarm Box, que simula uma solução cognitiva de monitoramento ambiental para estufa lunar e regiões remotas da Terra.
 
+Esta análise estatística disciplinar permanece vinculada à fonte real NASA POWER. Ela é complementar ao dataset lunar integrado do simulador, que combina referências reais com variáveis explicitamente modeladas. O dataset integrado não representa medições de uma estufa lunar real em operação.
+
 Total de registros analisados: 365
 
 

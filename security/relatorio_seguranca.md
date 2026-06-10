@@ -401,3 +401,20 @@ SpaceFarm Box — Demonstração de Criptografia
 Fim da demonstração
 ======================================================
 ```
+
+## Atualizacao 2026 - Dataset lunar integrado
+
+O simulador passou a utilizar tambem o arquivo
+`data/integrated_dataset/spacefarm_dataset_lunar_plant_integrado.json`. Esse
+dataset combina referencias reais da NASA e de experimentos com Arabidopsis
+com variaveis operacionais modeladas para uma estufa pressurizada.
+
+Do ponto de vista de seguranca, a origem de cada variavel, a versao do arquivo,
+o hash e a distincao entre dado observado e dado modelado devem acompanhar a
+telemetria. A alteracao indevida de radiacao, dose interna, pressao, O2, CO2,
+poeira ou crescimento pode mudar a classificacao NORMAL, ATENCAO ou CRITICO e
+as recomendacoes da Luna AI.
+
+O dataset integrado nao e uma medicao de uma estufa lunar real. Essa limitacao
+deve permanecer visivel na interface, nos relatorios e nos metadados para
+evitar interpretacao cientifica incorreta.

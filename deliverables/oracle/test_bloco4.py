@@ -12,8 +12,8 @@ sys.path.insert(
 from deliverables.oracle.spacefarm_oracle import (
     conectar_oracle,
     formatar_tabela,
-    listar_experimentos,
-    listar_medicoes,
+    listar_cultivos,
+    listar_leituras,
     listar_predicoes,
     listar_substratos,
     main,
@@ -71,7 +71,7 @@ def test_formatar_tabela_multiplas_linhas():
 # ─── listar_substratos ─────────────────────────────────────────────────────
 
 def test_listar_substratos_chama_execute():
-    c = cursor_mock([(1, "Apollo 17", "LUNAR_REAL", 17.5, 43.8)])
+    c = cursor_mock([(1, "Regolito lunar tratado", "REGOLITO_TRATADO", "MEDIA", 6.0, 7.2)])
     listar_substratos(c)
     c.execute.assert_called_once()
 
@@ -80,86 +80,89 @@ def test_listar_substratos_query_tem_from_substrato():
     c = cursor_mock([])
     listar_substratos(c)
     query = c.execute.call_args[0][0].upper()
-    assert "FROM SUBSTRATO" in query
+    assert "FROM TB_SUBSTRATO" in query
 
 
 def test_listar_substratos_retorna_string_com_dado():
-    c = cursor_mock([(3, "Apollo 17", "LUNAR_REAL", 17.5, 43.8)])
+    c = cursor_mock([(2, "Regolito lunar tratado", "REGOLITO_TRATADO", "MEDIA", 6.0, 7.2)])
     resultado = listar_substratos(c)
-    assert "Apollo 17" in resultado
+    assert "Regolito lunar tratado" in resultado
 
 
-# ─── listar_experimentos ───────────────────────────────────────────────────
+# ─── listar_cultivos ───────────────────────────────────────────────────────
 
-def test_listar_experimentos_usa_join():
-    c = cursor_mock([(1, "Apollo 11", "Arabidopsis thaliana", "01/02/2021", 4)])
-    listar_experimentos(c)
+def test_listar_cultivos_usa_join():
+    c = cursor_mock([(1, "SF-7 Hydro Lunar", "Alface", "Hidrogel", "CRESCIMENTO", 62.5, "EM_ANDAMENTO")])
+    listar_cultivos(c)
     query = c.execute.call_args[0][0].upper()
     assert "JOIN" in query
 
 
-def test_listar_experimentos_join_substrato_e_planta():
+def test_listar_cultivos_join_habitat_semente_e_substrato():
     c = cursor_mock([])
-    listar_experimentos(c)
+    listar_cultivos(c)
     query = c.execute.call_args[0][0].upper()
-    assert "SUBSTRATO" in query
-    assert "PLANTA" in query
+    assert "TB_HABITAT" in query
+    assert "TB_SEMENTE" in query
+    assert "TB_SUBSTRATO" in query
 
 
-def test_listar_experimentos_retorna_string():
-    c = cursor_mock([(1, "JSC-1A", "Arabidopsis thaliana", "01/02/2021", 16)])
-    resultado = listar_experimentos(c)
+def test_listar_cultivos_retorna_string():
+    c = cursor_mock([(1, "SF-7 Hydro Lunar", "Arabidopsis lunar", "Regolito lunar", "CRESCIMENTO", 34.2, "PAUSADO")])
+    resultado = listar_cultivos(c)
     assert isinstance(resultado, str)
 
 
-# ─── listar_medicoes ───────────────────────────────────────────────────────
+# ─── listar_leituras ───────────────────────────────────────────────────────
 
-def test_listar_medicoes_chama_execute():
+def test_listar_leituras_chama_execute():
     c = cursor_mock([])
-    listar_medicoes(c)
+    listar_leituras(c)
     c.execute.assert_called_once()
 
 
-def test_listar_medicoes_query_referencia_medicao():
+def test_listar_leituras_query_referencia_telemetria():
     c = cursor_mock([])
-    listar_medicoes(c)
+    listar_leituras(c)
     query = c.execute.call_args[0][0].upper()
-    assert "MEDICAO" in query
+    assert "TB_LEITURA_SENSOR" in query
+    assert "TB_SENSOR" in query
 
 
-def test_listar_medicoes_retorna_string_com_dado():
-    c = cursor_mock([(1, "Apollo 17", "AP17_A", 20, 7.8, 0.013)])
-    resultado = listar_medicoes(c)
-    assert "Apollo 17" in resultado
+def test_listar_leituras_retorna_string_com_dado():
+    c = cursor_mock([(1, "Sensor Radiacao", "SF-7 Hydro Lunar", 1, 74.0, "%", "SPACEFARM_BOX", "VALIDO")])
+    resultado = listar_leituras(c)
+    assert "Sensor Radiacao" in resultado
 
 
 # ─── listar_predicoes ──────────────────────────────────────────────────────
 
-def test_listar_predicoes_query_tem_predicao_ml():
+def test_listar_predicoes_query_tem_predicao_risco():
     c = cursor_mock([])
     listar_predicoes(c)
     query = c.execute.call_args[0][0].upper()
-    assert "PREDICAO_ML" in query
+    assert "TB_PREDICAO_RISCO" in query
 
 
-def test_listar_predicoes_query_join_medicao_e_substrato():
+def test_listar_predicoes_query_join_modelo_cultivo_e_semente():
     c = cursor_mock([])
     listar_predicoes(c)
     query = c.execute.call_args[0][0].upper()
-    assert "MEDICAO" in query
-    assert "SUBSTRATO" in query
+    assert "TB_MODELO_IA" in query
+    assert "TB_CULTIVO" in query
+    assert "TB_SEMENTE" in query
 
 
 def test_listar_predicoes_rotulo_aparece_no_output():
-    c = cursor_mock([(1, "Apollo 11", "AP11_A", "DecisionTree", "NAO_VIAVEL", 0.87, 0.87)])
+    c = cursor_mock([(1, "Luna AI Decision Tree", "Alface", "CRITICO", 91.1, "Revisar pressurizacao")])
     resultado = listar_predicoes(c)
-    assert "NAO_VIAVEL" in resultado
+    assert "CRITICO" in resultado
 
 
-def test_listar_predicoes_viavel_aparece_no_output():
-    c = cursor_mock([(1, "JSC-1A", "P01", "DecisionTree", "VIAVEL", 0.95, 0.87)])
+def test_listar_predicoes_normal_aparece_no_output():
+    c = cursor_mock([(1, "Luna AI Decision Tree", "Alface", "NORMAL", 94.2, "Manter automacao")])
     resultado = listar_predicoes(c)
-    assert "VIAVEL" in resultado
+    assert "NORMAL" in resultado
 
 
 # ─── relatorio_viabilidade ─────────────────────────────────────────────────
@@ -187,7 +190,7 @@ def test_relatorio_viabilidade_usa_sum_e_avg():
 
 
 def test_relatorio_viabilidade_retorna_string():
-    c = cursor_mock([("JSC-1A", 1, 1, 0, 0.87)])
+    c = cursor_mock([("SF-7 Hydro Lunar", "Lua", 1, 1, 0, 0, 94.2)])
     resultado = relatorio_viabilidade(c)
     assert isinstance(resultado, str)
 

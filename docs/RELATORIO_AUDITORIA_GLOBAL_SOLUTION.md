@@ -2,7 +2,7 @@
 
 ## SpaceFarm Box
 
-**Data da auditoria:** 9 de junho de 2026  
+**Data da auditoria:** 10 de junho de 2026
 **Integrantes:** Arthur Lins Ocanha RM 570110; Lethicia Dias Pereira RM
 571431; Rafael Hideki Yamada RM 571041.
 
@@ -27,17 +27,19 @@ placa fisica e Wokwi precisam de evidencias externas.
 | Statistical Computing | Concluido | Base real, tabelas, graficos, medidas e PDF |
 | Machine Learning | Concluido tecnicamente | Notebook e slides prontos; video pendente |
 | Redes Neurais | Concluido tecnicamente | MLP, Early Stopping, notebook e slides; video pendente |
-| Cognitive Data Science | Concluido localmente | SQL, modelo, Python e PDF; prints Oracle pendentes |
+| Cognitive Data Science | Concluido localmente | SQL com 10 tabelas, Python e PDF; prints Oracle pendentes |
 | Cloud Computing | Concluido localmente | S3/Lambda/RDS testados com mocks; implantacao pendente |
 | Cognitive Security | Concluido | OSINT real, analise, criptografia e PDF |
-| Simulador web | Concluido | Frontend WebGL, Luna AI, Web Serial e testes |
+| Simulador web | Concluido | Dataset integrado, frontend WebGL responsivo, Luna AI, Web Serial e testes |
 | Pitch integrado | Parcial | Roteiro e slides prontos; gravacao nao existe |
 
 ## 3. Evidencias de validacao
 
 ### Testes e qualidade
 
-- `python -m pytest`: **suíte completa aprovada**.
+- testes dedicados ao dataset e simulador: **35 aprovados**.
+- cenarios da Luna AI: **5 aprovados**.
+- `python -m pytest`: **169 testes aprovados**.
 - `python -m ruff check .`: **sem erros**.
 - `python -m compileall`: todos os modulos Python compilam.
 - `node --check`: os tres JavaScripts do simulador possuem sintaxe valida.
@@ -54,6 +56,10 @@ placa fisica e Wokwi precisam de evidencias externas.
 - NASA POWER: 365 registros reais de 2025 baixados pela API.
 - Agricultura lunar: 256 observacoes integradas a partir dos suplementos de
   Paul, Elardo e Ferl (2022).
+- Dataset lunar integrado: 126 registros com gravidade, radiacao, atmosfera,
+  poeira, transporte de agua/nutrientes, crescimento e evidencia experimental.
+- As colunas integradas distinguem referencias reais, analogos experimentais e
+  telemetria modelada; nao representam uma estufa lunar real em operacao.
 - NASA DONKI: 41 eventos solares coletados, sendo quatro coincidentes com dias
   do experimento.
 - Arvore de Decisao: acuracia LOPO 0,8711 e F1 macro 0,8702.
@@ -182,10 +188,10 @@ O scikit-learn nao expoe diretamente a loss interna de validacao do
 **Requisitos atendidos**
 
 - cenario, objetivo e dados descritos;
-- cinco tabelas em 1FN;
+- dez tabelas em 1FN, cobrindo ambiente, cultivo, telemetria, IA e alertas;
 - PK, FK, tipos adequados e restricoes;
 - pelo menos cinco `INSERT INTO` por tabela;
-- medicoes reais de diametro com fonte;
+- origem e qualidade das leituras registradas;
 - script Python com `oracledb`, JOINs e relatorio agregado;
 - modelo relacional e relatorio PDF.
 
@@ -199,7 +205,7 @@ O scikit-learn nao expoe diretamente a loss interna de validacao do
 **Pendente**
 
 - executar o SQL em Oracle SQL Developer;
-- capturar prints das cinco tabelas e consultas;
+- capturar prints das dez tabelas e consultas;
 - capturar a execucao Python conectada ao Oracle real;
 - montar o ZIP final da disciplina com essas evidencias.
 
@@ -261,11 +267,16 @@ testada localmente, nao como implantada em producao.
 - frontend estatico sem dependencias externas;
 - Lua e Marte em WebGL com texturas locais;
 - simulacao fisica e biologica;
-- Luna AI deterministica e auditavel;
+- carregamento do dataset lunar integrado em JSON, com fallback local;
+- dashboard e cena 3D com radiacao, dose interna, pressao, O2, CO2, poeira e
+  crescimento real comparado ao previsto;
+- Luna AI deterministica e auditavel, considerando as novas variaveis;
 - relatorios e logs locais;
 - Web Serial com ESP32;
 - contrato Apollo 17 sincronizado com o CSV do modelo;
-- smoke test em navegador.
+- navegacao, sementes, ambientes, play/pause, dias e relatorios testados;
+- layout responsivo validado em 1920, 1366, 1024 e largura movel, sem
+  sobreposicao horizontal.
 
 **Estado:** concluido.
 
@@ -278,10 +289,11 @@ testada localmente, nao como implantada em producao.
 3. `oracledb` e `cryptography` nao estavam sincronizados no `pyproject.toml`.
 4. Os testes de Oracle, Cloud e narrativa nao faziam parte do `pytest` padrao.
 5. O JSON do simulador nao era aceito pela Lambda descrita na narrativa.
-6. O SQL Oracle continha massa, clorofila e pH sem proveniencia no dataset.
-   Foram substituidos por diametros reais.
-7. Probabilidades SQL eram valores arbitrarios proximos do F1 global. Foram
-   substituidas por inferencias reproduzidas.
+6. O PDF, os testes e o adaptador Python de Oracle descreviam um schema antigo
+   de cinco tabelas. Foram alinhados ao schema atual de dez tabelas `TB_*`.
+7. As consultas Python usavam nomes como `SUBSTRATO`, `EXPERIMENTO` e
+   `PREDICAO_ML`, ausentes no SQL atual. Foram atualizadas para cultivos,
+   sensores, leituras, modelos, predicoes de risco e alertas.
 8. O relatorio da MLP dizia incorretamente que a saida possuia tres neuronios
    softmax. O problema e binario e usa saida logistica.
 9. A referencia principal citava periodico, titulo e DOI incorretos. A fonte
@@ -293,6 +305,10 @@ testada localmente, nao como implantada em producao.
     adicionados e os notebooks foram executados.
 12. O CLI podia importar uma instalacao editavel antiga de outro diretorio.
     Agora prioriza explicitamente a raiz atual.
+13. O simulador nao explicitava a integracao entre fontes reais e modelagem.
+    Dataset, metodologia, dicionario, relatorios e interface foram alinhados.
+14. A telemetria esticava cartoes e o HUD cobria a cena 3D. A grade responsiva,
+    as alturas e a disposicao do HUD foram corrigidas.
 
 ## 6. Pendencias prioritarias
 
@@ -305,7 +321,7 @@ testada localmente, nao como implantada em producao.
 ## 7. Veredito
 
 O projeto esta tecnicamente consistente e reproduzivel no ambiente local. Os
-principais erros de contrato, estatistica, banco e referencia cientifica foram
-corrigidos. O que impede classificar a Global Solution inteira como concluida
-nao e codigo: sao as evidencias externas de AWS, Oracle, Wokwi/hardware e os
+principais erros de contrato, estatistica, banco, interface e referencia
+cientifica foram corrigidos. O que impede classificar a Global Solution inteira
+como concluida sao as evidencias externas de AWS, Oracle, Wokwi/hardware e os
 videos obrigatorios.

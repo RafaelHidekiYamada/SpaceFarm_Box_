@@ -109,103 +109,114 @@ def formatar_tabela(colunas, linhas, titulo):
 def listar_substratos(cursor):
     """Consulta e formata todos os substratos cadastrados."""
     cursor.execute("""
-        SELECT id_substrato, nome, tipo, feo_percentual, sio2_percentual
-        FROM SUBSTRATO
+        SELECT id_substrato,
+               nome_substrato,
+               tipo_substrato,
+               retencao_agua,
+               ph_recomendado_min,
+               ph_recomendado_max
+        FROM TB_SUBSTRATO
         ORDER BY id_substrato
     """)
     return formatar_tabela(
-        ["ID", "Nome", "Tipo", "Fe%", "Si%"],
+        ["ID", "Substrato", "Tipo", "Retenção", "pH mín.", "pH máx."],
         cursor.fetchall(),
         "SUBSTRATOS CADASTRADOS"
     )
 
 
-def listar_experimentos(cursor):
-    """Consulta experimentos com JOIN em SUBSTRATO e PLANTA."""
+def listar_cultivos(cursor):
+    """Consulta cultivos com habitat, semente e substrato."""
     cursor.execute("""
-        SELECT e.id_experimento,
-               s.nome          AS substrato,
-               p.nome_cientifico AS planta,
-               TO_CHAR(e.data_inicio, 'DD/MM/YYYY') AS inicio,
-               e.n_placas
-        FROM EXPERIMENTO e
-        JOIN SUBSTRATO s ON e.id_substrato = s.id_substrato
-        JOIN PLANTA    p ON e.id_planta    = p.id_planta
-        ORDER BY e.id_experimento
+        SELECT c.id_cultivo,
+               h.nome_habitat,
+               s.nome_semente,
+               sub.nome_substrato,
+               c.estagio_atual,
+               c.crescimento_pct,
+               c.status_cultivo
+        FROM TB_CULTIVO c
+        JOIN TB_HABITAT h ON c.id_habitat = h.id_habitat
+        JOIN TB_SEMENTE s ON c.id_semente = s.id_semente
+        JOIN TB_SUBSTRATO sub ON c.id_substrato = sub.id_substrato
+        ORDER BY c.id_cultivo
     """)
     return formatar_tabela(
-        ["ID", "Substrato", "Planta", "Início", "Placas"],
+        ["ID", "Habitat", "Semente", "Substrato", "Estágio", "Cresc.%", "Status"],
         cursor.fetchall(),
-        "EXPERIMENTOS REGISTRADOS"
+        "CULTIVOS REGISTRADOS"
     )
 
 
-def listar_medicoes(cursor):
-    """Consulta medições com JOIN em EXPERIMENTO e SUBSTRATO."""
+def listar_leituras(cursor):
+    """Consulta telemetria com sensor, cultivo e habitat."""
     cursor.execute("""
-        SELECT m.id_medicao,
-               s.nome          AS substrato,
-               m.id_placa,
-               m.dia_pos_germinacao AS dia,
-               m.diametro_roseta_mm,
-               m.fonte_dado
-        FROM MEDICAO m
-        JOIN EXPERIMENTO e ON m.id_experimento = e.id_experimento
-        JOIN SUBSTRATO   s ON e.id_substrato   = s.id_substrato
-        ORDER BY m.id_medicao
+        SELECT l.id_leitura,
+               s.nome_sensor,
+               h.nome_habitat,
+               l.id_cultivo,
+               l.valor_medido,
+               s.unidade_medida,
+               l.origem_dado,
+               l.qualidade_dado
+        FROM TB_LEITURA_SENSOR l
+        JOIN TB_SENSOR s ON l.id_sensor = s.id_sensor
+        JOIN TB_HABITAT h ON s.id_habitat = h.id_habitat
+        ORDER BY l.id_leitura
     """)
     return formatar_tabela(
-        ["ID", "Substrato", "Placa", "Dia", "Roseta(mm)", "Fonte"],
+        ["ID", "Sensor", "Habitat", "Cultivo", "Valor", "Unid.", "Origem", "Qualidade"],
         cursor.fetchall(),
-        "MEDIÇÕES REGISTRADAS (dia 20 pós-germinação)"
+        "LEITURAS DE TELEMETRIA"
     )
 
 
 def listar_predicoes(cursor):
-    """Consulta predições do modelo ML com contexto do substrato."""
+    """Consulta predições de risco com modelo e cultivo."""
     cursor.execute("""
         SELECT pr.id_predicao,
-               s.nome           AS substrato,
-               m.id_placa,
-               pr.algoritmo,
-               pr.rotulo_previsto,
-               pr.rotulo_observado,
-               pr.probabilidade,
-               pr.f1_score
-        FROM PREDICAO_ML pr
-        JOIN MEDICAO     m  ON pr.id_medicao    = m.id_medicao
-        JOIN EXPERIMENTO e  ON m.id_experimento = e.id_experimento
-        JOIN SUBSTRATO   s  ON e.id_substrato   = s.id_substrato
+               m.nome_modelo,
+               s.nome_semente,
+               pr.risco_previsto,
+               pr.probabilidade_pct,
+               pr.recomendacao_ia
+        FROM TB_PREDICAO_RISCO pr
+        JOIN TB_MODELO_IA m ON pr.id_modelo = m.id_modelo
+        JOIN TB_CULTIVO c ON pr.id_cultivo = c.id_cultivo
+        JOIN TB_SEMENTE s ON c.id_semente = s.id_semente
         ORDER BY pr.id_predicao
     """)
     return formatar_tabela(
-        ["ID", "Substrato", "Placa", "Algoritmo", "Previsto", "Real", "Prob.", "F1"],
+        ["ID", "Modelo", "Semente", "Risco", "Prob.%", "Recomendação"],
         cursor.fetchall(),
-        "PREDIÇÕES DO MODELO ML (Bloco 2)"
+        "PREDIÇÕES DE RISCO DA LUNA AI"
     )
 
 
 def relatorio_viabilidade(cursor):
-    """Relatório agregado de viabilidade agrícola por substrato."""
+    """Relatório agregado de risco por habitat e corpo celeste."""
     cursor.execute("""
-        SELECT s.nome AS substrato,
+        SELECT h.nome_habitat,
+               cc.nome_corpo,
                COUNT(pr.id_predicao) AS total_predicoes,
-               SUM(CASE WHEN pr.rotulo_previsto = 'VIAVEL'
-                        THEN 1 ELSE 0 END) AS viaveis,
-               SUM(CASE WHEN pr.rotulo_previsto = 'NAO_VIAVEL'
-                        THEN 1 ELSE 0 END) AS nao_viaveis,
-               ROUND(AVG(pr.f1_score), 4) AS f1_medio
-        FROM PREDICAO_ML pr
-        JOIN MEDICAO     m  ON pr.id_medicao    = m.id_medicao
-        JOIN EXPERIMENTO e  ON m.id_experimento = e.id_experimento
-        JOIN SUBSTRATO   s  ON e.id_substrato   = s.id_substrato
-        GROUP BY s.nome
-        ORDER BY 3 DESC
+               SUM(CASE WHEN pr.risco_previsto = 'NORMAL'
+                        THEN 1 ELSE 0 END) AS normais,
+               SUM(CASE WHEN pr.risco_previsto = 'ATENCAO'
+                        THEN 1 ELSE 0 END) AS atencoes,
+               SUM(CASE WHEN pr.risco_previsto = 'CRITICO'
+                        THEN 1 ELSE 0 END) AS criticos,
+               ROUND(AVG(pr.probabilidade_pct), 2) AS confianca_media
+        FROM TB_PREDICAO_RISCO pr
+        JOIN TB_CULTIVO c ON pr.id_cultivo = c.id_cultivo
+        JOIN TB_HABITAT h ON c.id_habitat = h.id_habitat
+        JOIN TB_CORPO_CELESTE cc ON h.id_corpo = cc.id_corpo
+        GROUP BY h.nome_habitat, cc.nome_corpo
+        ORDER BY criticos DESC, atencoes DESC, h.nome_habitat
     """)
     return formatar_tabela(
-        ["Substrato", "Total", "Viáveis", "Não Viáveis", "F1 Médio"],
+        ["Habitat", "Corpo", "Total", "Normal", "Atenção", "Crítico", "Conf.%"],
         cursor.fetchall(),
-        "RELATÓRIO DE VIABILIDADE AGRÍCOLA POR SUBSTRATO"
+        "RELATÓRIO DE RISCO POR HABITAT"
     )
 
 
@@ -221,8 +232,8 @@ def executar_consultas(conn):
     print("=" * 80)
 
     print(listar_substratos(cursor))
-    print(listar_experimentos(cursor))
-    print(listar_medicoes(cursor))
+    print(listar_cultivos(cursor))
+    print(listar_leituras(cursor))
     print(listar_predicoes(cursor))
     print(relatorio_viabilidade(cursor))
 

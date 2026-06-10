@@ -3,6 +3,18 @@
 Interface local do SpaceFarm Box para simular o cultivo em habitat pressurizado
 e conectar uma SpaceFarm Box baseada em ESP32.
 
+## Dataset integrado
+
+O simulador carrega
+`data/spacefarm_dataset_lunar_plant_integrado.json` primeiro. Se necessário,
+tenta o caminho canônico
+`../../data/integrated_dataset/spacefarm_dataset_lunar_plant_integrado.json`.
+
+O JSON combina referências reais NASA e OSDR/GeneLab com modelagem explícita.
+Ele não é uma medição de uma estufa lunar real. O registro é selecionado pelo
+dia da missão e pelo grupo de ambiente, alimentando Dashboard, Ambientes,
+Mission Control, Relatórios, 3D Vida Real e Luna AI.
+
 ## Modos de telemetria
 
 - **Modelo fisico:** temperatura, umidade, agua, pressao, luz, CO2, O2 e

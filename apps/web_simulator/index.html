@@ -8,6 +8,7 @@
     content="SpaceFarm Box, simulador imersivo de agricultura espacial inteligente."
   >
   <title>SpaceFarm Box | Mission Control</title>
+  <link rel="icon" href="assets/spacefarm-favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,11 +28,13 @@
         </span>
       </a>
 
-      <div class="mission-identity">
-        <span class="eyebrow">MISSÃO ATIVA</span>
-        <strong id="missionName">ARTEMIS BIOHAB-01</strong>
-        <span class="signal"><i></i> LINK ESTÁVEL</span>
-      </div>
+      <nav class="top-navigation" aria-label="Navegação superior">
+        <button class="top-nav-item active" data-view="overview" type="button">Dashboard</button>
+        <button class="top-nav-item" data-view="cultivation" type="button">Plantio</button>
+        <button class="top-nav-item" data-view="environments" type="button">Ambientes</button>
+        <button class="top-nav-item" data-view="control" type="button">Mission Control</button>
+        <button class="top-nav-item" data-view="reports" type="button">Relatórios</button>
+      </nav>
 
       <div class="top-actions">
         <div class="utc-clock">
@@ -52,11 +55,15 @@
       <nav>
         <button class="nav-item active" data-view="overview" type="button">
           <span class="nav-icon grid-icon" aria-hidden="true"></span>
-          <span>Visão geral</span>
+          <span>Dashboard</span>
         </button>
         <button class="nav-item" data-view="cultivation" type="button">
           <span class="nav-icon leaf-icon" aria-hidden="true"></span>
-          <span>Cultivo</span>
+          <span>Plantio</span>
+        </button>
+        <button class="nav-item" data-view="environments" type="button">
+          <span class="nav-icon flask-icon" aria-hidden="true"></span>
+          <span>Ambientes</span>
         </button>
         <button class="nav-item" data-view="control" type="button">
           <span class="nav-icon pulse-icon" aria-hidden="true"></span>
@@ -64,11 +71,7 @@
         </button>
         <button class="nav-item" data-view="reports" type="button">
           <span class="nav-icon logs-icon" aria-hidden="true"></span>
-          <span>Relatorios</span>
-        </button>
-        <button class="nav-item" data-view="research" type="button">
-          <span class="nav-icon flask-icon" aria-hidden="true"></span>
-          <span>Pesquisa</span>
+          <span>Relatórios</span>
         </button>
       </nav>
 
@@ -98,6 +101,18 @@
             </button>
           </div>
         </div>
+
+        <article class="dataset-disclaimer glass-panel">
+          <span class="data-badge"><i></i> DATASET INTEGRADO</span>
+          <div>
+            <strong>Referências reais + modelagem explícita</strong>
+            <p>
+              Esta interface não representa medições de uma estufa lunar real. Ela integra fontes NASA,
+              evidência de Arabidopsis e telemetria modelada para fins acadêmicos e de simulação.
+            </p>
+          </div>
+          <span id="datasetLoadStatus">CARREGANDO DATASET...</span>
+        </article>
 
         <div class="environment-switcher" role="tablist" aria-label="Ambiente espacial">
           <button class="environment-chip active" data-environment="moon" type="button">
@@ -215,6 +230,8 @@
               <div><span>TEMP. EXTERNA</span><strong id="externalTempValue">−173 / 127 °C</strong></div>
               <div><span>RADIAÇÃO</span><strong id="radiationValue">1.30 mSv/d</strong></div>
               <div><span>PRESSÃO EXTERNA</span><strong id="externalPressureValue">Quase vácuo</strong></div>
+              <div><span>CICLO TÉRMICO</span><strong id="thermalCycleValue">Noite lunar</strong></div>
+              <div><span>POEIRA LUNAR</span><strong id="dustIndexValue">0,29</strong></div>
               <div><span>RECURSOS</span><strong id="resourceValue">Gelo / regolito</strong></div>
             </div>
           </article>
@@ -294,6 +311,28 @@
                 <span><small>DLI</small><strong id="dliValue">10,37 mol/m2/d</strong><i>DERIVADO</i></span>
               </div>
 
+              <div class="integrated-telemetry-grid" aria-label="Variáveis do dataset integrado">
+                <span><small>RAD. EXTERNA</small><strong id="externalRadiationValue">1,15 mSv/d</strong></span>
+                <span><small>DOSE INTERNA</small><strong id="internalDoseValue">0,44 mSv/d</strong></span>
+                <span><small>BLINDAGEM</small><strong id="shieldingEfficiencyValue">62%</strong></span>
+                <span><small>TRANSMISSÃO</small><strong id="radiationTransmissionValue">38%</strong></span>
+                <span><small>RISCO RAD.</small><strong id="radiationRiskValue">ATENCAO</strong></span>
+                <span><small>ATMOSFERA</small><strong id="closedAtmosphereValue">FECHADA / CONTROLADA</strong></span>
+                <span><small>ÁGUA / NUTR.</small><strong id="waterTransportValue">0,77 / 0,80</strong></span>
+                <span><small>CONVECÇÃO</small><strong id="reducedConvectionValue">0,35</strong></span>
+                <span><small>ESTRESSE RAD.</small><strong id="metabolismStressValue">0,28</strong></span>
+                <span><small>POEIRA / IMPACTO</small><strong id="dustImpactValue">0,29 / 1,9%</strong></span>
+                <span><small>REAL / PREVISTO</small><strong id="growthComparisonValue">2,14 / 2,97 mm</strong></span>
+                <span><small>CONTROLE TERRA</small><strong id="earthControlValue">72,17%</strong></span>
+              </div>
+
+              <div class="dataset-evidence-strip">
+                <span><small>GRUPO EXPERIMENTAL</small><strong id="evidenceGroupValue">LUNAR_HABITAT_0_165G_INTEGRATED</strong></span>
+                <span><small>VALIDAÇÃO</small><strong id="evidenceValidationValue">Análogo espacial integrado</strong></span>
+                <span><small>ORGANISMO</small><strong id="evidenceOrganismValue">Arabidopsis thaliana</strong></span>
+                <span><small>FONTE / REFERÊNCIA</small><strong id="evidenceSourceValue">NASA OSDR/GeneLab + referências lunares</strong></span>
+              </div>
+
               <div class="gas-balance">
                 <div class="gas-heading">
                   <span>BALANÇO BIORREGENERATIVO ESTIMADO</span>
@@ -327,20 +366,34 @@
             </div>
 
             <div class="growth-body">
-              <div class="plant-3d-viewport" id="plantHologram">
-                <canvas
-                  id="plant3dCanvas"
-                  class="plant-3d-canvas"
-                  aria-label="Gemeo digital 3D do desenvolvimento da planta"
-                ></canvas>
-                <span class="plant-3d-badge" id="plantModelBadge"><i></i> MODELO APOLLO 17 / 70051</span>
-                <span class="plant-anatomy-label label-canopy">DOSSEL / BIOMASSA</span>
-                <span class="plant-anatomy-label label-root">ZONA RADICULAR</span>
-                <span class="plant-growth-metric" id="plantGrowthMetric">
-                  <small>DIAMETRO PREVISTO</small>
-                  <strong>4,75 mm</strong>
-                </span>
-                <span class="plant-stage-floor" aria-hidden="true"></span>
+              <div class="plant-visual-column">
+                <div class="plant-3d-viewport" id="plantHologram">
+                  <canvas
+                    id="plant3dCanvas"
+                    class="plant-3d-canvas"
+                    aria-label="Gemeo digital 3D do desenvolvimento da planta"
+                  ></canvas>
+                  <span class="plant-3d-badge" id="plantModelBadge"><i></i> MODELO APOLLO 17 / 70051</span>
+                  <span class="plant-anatomy-label label-canopy">DOSSEL / BIOMASSA</span>
+                  <span class="plant-anatomy-label label-root">ZONA RADICULAR</span>
+                  <span class="plant-growth-metric" id="plantGrowthMetric">
+                    <small>DIAMETRO PREVISTO</small>
+                    <strong>4,75 mm</strong>
+                  </span>
+                  <span class="plant-stage-floor" aria-hidden="true"></span>
+                  <span class="real-life-label">3D VIDA REAL / CENÁRIO INTEGRADO</span>
+                  <div class="dust-particles" aria-hidden="true"></div>
+                </div>
+                <div class="real-life-hud" aria-label="HUD da cena 3D">
+                  <span><small>GRAV.</small><strong id="hudGravity">0,165 g</strong></span>
+                  <span><small>RAD. EXT.</small><strong id="hudRadiation">1,15</strong></span>
+                  <span><small>DOSE INT.</small><strong id="hudInternalDose">0,44</strong></span>
+                  <span><small>PRESSÃO</small><strong id="hudPressure">101,3 kPa</strong></span>
+                  <span><small>O₂</small><strong id="hudOxygen">20,93%</strong></span>
+                  <span><small>CO₂</small><strong id="hudCo2">1230 ppm</strong></span>
+                  <span><small>POEIRA</small><strong id="hudDust">0,29</strong></span>
+                  <span><small>REAL/PREV.</small><strong id="hudGrowth">2,14/2,97</strong></span>
+                </div>
               </div>
 
               <div class="growth-chart-wrap">
@@ -542,16 +595,16 @@
             </div>
             <div class="feed-list">
               <button class="feed-item attention" type="button">
-                <i></i><span><small>EM 46 MIN</small><strong>Queda hídrica prevista</strong><p>Módulo SF-03 / Trigo</p></span><b>ANALISAR</b>
+                <i></i><span><small>DATASET INTEGRADO</small><strong>Transporte hídrico em gravidade parcial</strong><p>Índice atualizado pelo dia de missão</p></span><b>ANALISAR</b>
               </button>
               <button class="feed-item info" type="button">
-                <i></i><span><small>EM 2H 18M</small><strong>Ajuste do fotoperíodo</strong><p>Módulo SF-01 / Alface</p></span><b>AGENDAR</b>
+                <i></i><span><small>RADLAB / ARTEMIS I</small><strong>Dose interna e blindagem</strong><p>Correlação externa versus transmissão</p></span><b>REVISAR</b>
               </button>
               <button class="feed-item success" type="button">
-                <i></i><span><small>CONCLUÍDO</small><strong>Recirculação normalizada</strong><p>Loop de água / Setor A</p></span><b>DETALHES</b>
+                <i></i><span><small>ECLSS / APH</small><strong>Atmosfera fechada controlada</strong><p>O₂, CO₂, pressão e umidade</p></span><b>DETALHES</b>
               </button>
               <button class="feed-item neutral" type="button">
-                <i></i><span><small>08:24 UTC</small><strong>Calibração de pH</strong><p>Sensor PH-04 / Módulo SF-04</p></span><b>LOG</b>
+                <i></i><span><small>OSDR / GENELAB</small><strong>Crescimento versus controle</strong><p>Arabidopsis / referência terrestre</p></span><b>LOG</b>
               </button>
             </div>
           </article>
@@ -607,6 +660,84 @@
         </div>
       </section>
 
+      <section class="view" id="view-environments" aria-labelledby="environmentsTitle">
+        <div class="view-heading">
+          <div>
+            <span class="eyebrow">INTEGRATED LUNAR ENVIRONMENT DATA</span>
+            <h1 id="environmentsTitle">Ambientes e evidências</h1>
+          </div>
+          <div class="heading-actions">
+            <span class="data-badge"><i></i> <span id="environmentDatasetStatus">DATASET LOCAL</span></span>
+          </div>
+        </div>
+
+        <article class="dataset-disclaimer glass-panel">
+          <span class="data-badge conceptual">ESCOPO CIENTÍFICO</span>
+          <div>
+            <strong id="environmentEvidenceClass">Integração lunar baseada em constantes reais e modelagem</strong>
+            <p id="environmentLimitations">
+              Constantes e condições de fontes NASA são combinadas com modelagem de habitat e crescimento.
+            </p>
+          </div>
+          <span id="environmentRecordLabel">REGISTRO --</span>
+        </article>
+
+        <div class="environment-data-grid">
+          <article class="integrated-data-panel glass-panel">
+            <div class="section-title"><div><span class="eyebrow">CONDIÇÕES FÍSICAS</span><h2>Lua e superfície</h2></div></div>
+            <div class="dataset-metric-grid">
+              <span><small>GRAVIDADE</small><strong id="envGravityValue">0,165 g</strong></span>
+              <span><small>PRESSÃO EXTERNA</small><strong id="envExternalPressureValue">3e-9 hPa</strong></span>
+              <span><small>TEMP. EXTERNA</small><strong id="envExternalTempValue">−133 °C</strong></span>
+              <span><small>CICLO TÉRMICO</small><strong id="envThermalCycleValue">Noite lunar</strong></span>
+              <span><small>POEIRA</small><strong id="envDustValue">0,29</strong></span>
+              <span><small>PERDA DE EFICIÊNCIA</small><strong id="envDustImpactValue">1,9%</strong></span>
+            </div>
+          </article>
+
+          <article class="integrated-data-panel glass-panel">
+            <div class="section-title"><div><span class="eyebrow">RADIAÇÃO ESPACIAL</span><h2>Dose e blindagem</h2></div></div>
+            <div class="dataset-metric-grid">
+              <span><small>RADIAÇÃO EXTERNA</small><strong id="envExternalRadiationValue">1,15 mSv/d</strong></span>
+              <span><small>DOSE INTERNA</small><strong id="envInternalDoseValue">0,44 mSv/d</strong></span>
+              <span><small>EFICIÊNCIA BLINDAGEM</small><strong id="envShieldingValue">62%</strong></span>
+              <span><small>TRANSMISSÃO</small><strong id="envTransmissionValue">38%</strong></span>
+              <span><small>RISCO</small><strong id="envRadiationRiskValue">ATENCAO</strong></span>
+              <span><small>MODELO</small><strong id="envShieldingModelValue">Artemis I / RadLab proxy</strong></span>
+            </div>
+          </article>
+
+          <article class="integrated-data-panel glass-panel">
+            <div class="section-title"><div><span class="eyebrow">ATMOSFERA FECHADA</span><h2>Habitat interno</h2></div></div>
+            <div class="dataset-metric-grid">
+              <span><small>O₂</small><strong id="envOxygenValue">20,93%</strong></span>
+              <span><small>CO₂</small><strong id="envCo2Value">1230 ppm</strong></span>
+              <span><small>PRESSÃO</small><strong id="envInternalPressureValue">101,3 kPa</strong></span>
+              <span><small>UMIDADE</small><strong id="envHumidityValue">68,5%</strong></span>
+              <span><small>ATMOSFERA</small><strong id="envAtmosphereStatusValue">FECHADA</strong></span>
+              <span><small>CONTROLE</small><strong id="envHabitatControlValue">ECLSS / APH modelado</strong></span>
+            </div>
+          </article>
+
+          <article class="integrated-data-panel glass-panel">
+            <div class="section-title"><div><span class="eyebrow">CULTIVO E EVIDÊNCIA</span><h2>Arabidopsis integrada</h2></div></div>
+            <div class="dataset-metric-grid">
+              <span><small>ÁGUA / NUTRIENTES</small><strong id="envTransportValue">0,77 / 0,80</strong></span>
+              <span><small>CONVECÇÃO REDUZIDA</small><strong id="envConvectionValue">0,35</strong></span>
+              <span><small>METABOLISMO / RAD.</small><strong id="envMetabolismValue">0,28</strong></span>
+              <span><small>CRESCIMENTO / CONTROLE</small><strong id="envGrowthValue">72,17%</strong></span>
+              <span><small>ESTÁGIO</small><strong id="envGrowthStageValue">Germinação</strong></span>
+              <span><small>ORGANISMO</small><strong id="envOrganismValue">Arabidopsis thaliana</strong></span>
+              <span><small>GRUPO</small><strong id="envConditionGroupValue">LUNAR_HABITAT</strong></span>
+              <span><small>VALIDAÇÃO</small><strong id="envValidationValue">Análogo espacial integrado</strong></span>
+            </div>
+            <p class="dataset-source-line">
+              <b>Fonte/referência:</b> <span id="envSourceValue">NASA OSDR/GeneLab, RadLab, ECLSS e referências lunares.</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
       <section class="view" id="view-reports" aria-labelledby="reportsTitle">
         <div class="view-heading">
           <div>
@@ -631,6 +762,20 @@
           </div>
           <code>browser://spacefarm-box/mission-data</code>
           <span class="storage-status"><i></i> PERSISTENCIA ATIVA</span>
+        </article>
+
+        <article class="integrated-report-summary glass-panel">
+          <div>
+            <span class="eyebrow">DATASET INTEGRADO BASEADO EM DADOS REAIS</span>
+            <h2>O que sustenta a simulação</h2>
+          </div>
+          <div class="method-summary-grid">
+            <span><small>DADOS REAIS</small><strong>Gravidade e condições lunares, ciclos térmicos, referências de radiação, ECLSS/APH, poeira/regolito e evidência OSDR/GeneLab.</strong></span>
+            <span><small>DADOS MODELADOS</small><strong>Dose interna, eficiência do habitat, transporte, telemetria operacional e trajetória integrada de crescimento.</strong></span>
+            <span><small>POR QUE INTEGRAR</small><strong>Não existe um único dataset público com todos os fatores de uma estufa lunar real em operação.</strong></span>
+            <span><small>LIMITAÇÕES</small><strong>Não é medição direta de uma estufa lunar; os efeitos combinados ainda exigem validação experimental.</strong></span>
+            <span><small>VALIDAÇÃO DA PROPOSTA</small><strong>Permite testar monitoramento, risco, automação e rastreabilidade com premissas científicas explícitas.</strong></span>
+          </div>
         </article>
 
         <div class="report-kpis">
@@ -692,7 +837,7 @@
         </div>
       </section>
 
-      <section class="view" id="view-research" aria-labelledby="researchTitle">
+      <section class="view" id="view-research" aria-labelledby="researchTitle" hidden>
         <div class="view-heading">
           <div>
             <span class="eyebrow">SCIENCE & SUSTAINABILITY PROGRAM</span>

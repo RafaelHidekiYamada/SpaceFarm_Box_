@@ -65,7 +65,8 @@ def gerar_relatorio_python():
 O SpaceFarm Box monitora uma estufa pressurizada e simula a viabilidade de
 Arabidopsis thaliana em regolito lunar. A aplicacao Python cadastra leituras,
 valida entradas, classifica risco, filtra registros, exporta JSON e gera
-indicadores para decisao.
+indicadores para decisao. O simulador tambem consome um dataset lunar integrado
+com 126 registros, baseado em fontes reais e modelagem operacional explicita.
 
 2. Requisitos implementados
 
@@ -76,6 +77,8 @@ indicadores para decisao.
 - classificacao NORMAL, ATENCAO e CRITICO;
 - medias ambientais, distribuicao de risco e percentual critico;
 - CLI cientifico com guardrails de corpo, especie, substrato e dias.
+- carregamento, validacao e consulta do dataset integrado em CSV, JSON e XLSX;
+- avaliacao de radiacao, atmosfera, poeira, irrigacao e crescimento comparado.
 
 3. Arquivos principais
 
@@ -83,18 +86,23 @@ indicadores para decisao.
 - apps/cli/simular_cultivo_espacial.py
 - src/spacefarm_box/risco.py
 - src/spacefarm_box/agricultura.py
+- src/spacefarm_box/dataset_integrado.py
+- data/integrated_dataset/spacefarm_dataset_lunar_plant_integrado.json
 
 4. Testes
 
 Os testes automatizados cobrem persistencia atomica, rejeicao de registros
 invalidos, classificacao de risco, contrato do simulador e extrapolacoes
-fora do dominio.
+fora do dominio. Os testes dedicados ao dataset e ao simulador validam schema,
+carregamento, risco integrado, recomendacoes da Luna AI e navegacao principal.
 
 5. Limitacoes
 
 O modelo vegetal foi treinado com uma unica especie, quatro placas e dias
 4 a 20 em habitat terrestre controlado. O sistema nao comprova cultivo em
-gravidade lunar ou sob radiacao espacial.
+gravidade lunar ou sob radiacao espacial. O dataset integrado nao e uma
+medicao de uma estufa lunar real: combina dados publicados, analogos e
+telemetria simulada para uso academico.
 """
     texto_para_pdf(
         "Relatorio Python - SpaceFarm Box",
@@ -105,22 +113,26 @@ gravidade lunar ou sob radiacao espacial.
 
 def gerar_diagrama_oracle():
     destino = RAIZ / "deliverables/oracle" / "modelo_relacional.png"
-    figura, eixo = plt.subplots(figsize=(12, 7))
-    eixo.set_xlim(0, 12)
-    eixo.set_ylim(0, 7)
+    figura, eixo = plt.subplots(figsize=(15, 9))
+    eixo.set_xlim(0, 15)
+    eixo.set_ylim(0, 9)
     eixo.axis("off")
     entidades = {
-        "SUBSTRATO": (0.6, 4.6, "PK id_substrato\nnome, tipo, FeO, SiO2"),
-        "PLANTA": (0.6, 1.3, "PK id_planta\nnome, ecotipo, germinacao"),
-        "EXPERIMENTO": (4.3, 3.0, "PK id_experimento\nFK id_substrato\nFK id_planta"),
-        "MEDICAO": (8.0, 3.0, "PK id_medicao\nFK id_experimento\ndia, diametro"),
-        "PREDICAO_ML": (8.0, 0.3, "PK id_predicao\nFK id_medicao\nrotulos, probabilidade"),
+        "TB_CORPO_CELESTE": (0.2, 7.1, "PK id_corpo\ngravidade, temperatura\nradiacao"),
+        "TB_HABITAT": (3.1, 7.1, "PK id_habitat\nFK id_corpo\npressao, umidade"),
+        "TB_SEMENTE": (0.2, 4.7, "PK id_semente\nnome cientifico\ngerminacao"),
+        "TB_SUBSTRATO": (0.2, 2.3, "PK id_substrato\ncomposicao, pH\nretencao de agua"),
+        "TB_CULTIVO": (3.1, 4.7, "PK id_cultivo\nFK habitat/semente/substrato\nestagio, crescimento"),
+        "TB_SENSOR": (6.0, 7.1, "PK id_sensor\nFK id_habitat\ntipo, unidade"),
+        "TB_LEITURA_SENSOR": (8.9, 7.1, "PK id_leitura\nFK sensor/cultivo\nvalor, qualidade"),
+        "TB_MODELO_IA": (6.0, 2.3, "PK id_modelo\nalgoritmo, acuracia\nstatus"),
+        "TB_PREDICAO_RISCO": (8.9, 4.1, "PK id_predicao\nFK modelo/cultivo\nrisco, recomendacao"),
+        "TB_ALERTA": (11.8, 4.1, "PK id_alerta\nFK id_predicao\nnivel, acao, status"),
     }
-    caixas = {}
     for nome, (x, y, campos) in entidades.items():
         caixa = FancyBboxPatch(
             (x, y),
-            2.8,
+            2.55,
             1.35,
             boxstyle="round,pad=0.08",
             facecolor="#e9f3ee",
@@ -128,15 +140,20 @@ def gerar_diagrama_oracle():
             linewidth=1.6,
         )
         eixo.add_patch(caixa)
-        eixo.text(x + 1.4, y + 1.05, nome, ha="center", weight="bold", fontsize=11)
-        eixo.text(x + 0.15, y + 0.78, campos, va="top", fontsize=8)
-        caixas[nome] = (x, y)
+        eixo.text(x + 1.275, y + 1.05, nome, ha="center", weight="bold", fontsize=9)
+        eixo.text(x + 0.12, y + 0.78, campos, va="top", fontsize=7.2)
 
     setas = [
-        ((3.4, 5.2), (4.3, 4.0)),
-        ((3.4, 2.0), (4.3, 3.4)),
-        ((7.1, 3.7), (8.0, 3.7)),
-        ((9.4, 3.0), (9.4, 1.65)),
+        ((2.75, 7.78), (3.1, 7.78)),
+        ((4.38, 7.1), (4.38, 6.05)),
+        ((2.75, 5.38), (3.1, 5.38)),
+        ((2.75, 2.98), (3.1, 4.9)),
+        ((5.65, 7.78), (6.0, 7.78)),
+        ((8.55, 7.78), (8.9, 7.78)),
+        ((5.65, 5.38), (8.9, 7.35)),
+        ((8.55, 2.98), (8.9, 4.45)),
+        ((5.65, 5.38), (8.9, 4.78)),
+        ((11.45, 4.78), (11.8, 4.78)),
     ]
     for origem, destino_seta in setas:
         eixo.add_patch(
@@ -149,7 +166,11 @@ def gerar_diagrama_oracle():
                 color="#4a5568",
             )
         )
-    eixo.set_title("Modelo Relacional SpaceFarm Box - Oracle", fontsize=17, weight="bold")
+    eixo.set_title(
+        "Modelo Relacional SpaceFarm Box - Oracle (10 tabelas)",
+        fontsize=17,
+        weight="bold",
+    )
     figura.tight_layout()
     figura.savefig(destino, dpi=220, bbox_inches="tight")
     plt.close(figura)
@@ -160,27 +181,38 @@ def gerar_relatorio_oracle():
     diagrama = gerar_diagrama_oracle()
     texto = """1. Cenario
 
-O banco organiza substratos, plantas, experimentos, medicoes reais de diametro
-e predicoes de viabilidade. O objetivo e preservar a rastreabilidade entre o
-dado experimental e o resultado do modelo.
+O banco organiza corpos celestes, habitats, sementes, substratos, cultivos,
+sensores, leituras, modelos de IA, predicoes de risco e alertas. O objetivo e
+preservar a rastreabilidade entre ambiente, telemetria, cultivo e decisao.
 
 2. Modelagem
 
-O modelo possui cinco tabelas em Primeira Forma Normal, chaves primarias,
-chaves estrangeiras, restricoes CHECK e pelo menos cinco registros por tabela.
-Os valores de MEDICAO sao provenientes do dataset de crescimento versionado.
+O schema atual possui dez tabelas em Primeira Forma Normal: TB_CORPO_CELESTE,
+TB_HABITAT, TB_SEMENTE, TB_SUBSTRATO, TB_CULTIVO, TB_SENSOR,
+TB_LEITURA_SENSOR, TB_MODELO_IA, TB_PREDICAO_RISCO e TB_ALERTA. O modelo usa
+chaves primarias, nove relacionamentos por chave estrangeira, restricoes CHECK
+e pelo menos cinco registros por tabela.
 
 3. Comandos e integracao
 
 O arquivo spacefarm_schema.sql contem DROP controlado, CREATE TABLE, INSERT
-INTO e COMMIT para Oracle SQL Developer. O diferencial spacefarm_oracle.py usa
-oracledb thin mode, executa SELECTs com JOIN e apresenta relatorio agregado.
+INTO, consultas de evidencia e COMMIT para Oracle SQL Developer. O adaptador
+spacefarm_oracle.py usa oracledb thin mode e consulta as tabelas TB_* atuais
+com JOINs para produzir relatorios de telemetria e risco.
 
-4. Validacao
+4. Relacao com o dataset integrado
 
-Os testes locais validam formatacao, consultas, conexao mockada e encerramento
-de recursos. Esses testes nao substituem os prints obrigatorios do Oracle SQL
-Developer conectado a uma instancia real.
+O dataset lunar integrado com 126 cenarios alimenta o simulador e orienta os
+campos ambientais do modelo. Dados modelados nao sao apresentados como
+medicoes biologicas observadas: ORIGEM_DADO e QUALIDADE_DADO preservam essa
+distincao, enquanto risco e recomendacoes ficam em tabelas especificas.
+
+5. Validacao
+
+Os testes locais validam a estrutura das dez tabelas, insercoes minimas,
+relacionamentos e aderencia das consultas Python ao schema atual. Esses testes
+nao substituem os prints obrigatorios do Oracle SQL Developer conectado a uma
+instancia real.
 """
     destino = RAIZ / "deliverables/oracle" / "RELATORIO_COGNITIVE_DATA_SCIENCE.pdf"
     linhas = _linhas_quebradas(texto)
@@ -229,7 +261,7 @@ def _slide(pdf, titulo, itens, imagem=None):
     largura = 62 if imagem else 100
     for item in itens:
         quebradas = textwrap.wrap(item, width=largura)
-        figura.text(0.07, y, "• " + "\n  ".join(quebradas), color="white", fontsize=15, va="top")
+        figura.text(0.07, y, "- " + "\n  ".join(quebradas), color="white", fontsize=15, va="top")
         y -= 0.095 + 0.035 * max(0, len(quebradas) - 1)
     if imagem and imagem.exists():
         eixo = figura.add_axes([0.66, 0.17, 0.3, 0.62])
@@ -247,7 +279,7 @@ def gerar_slides():
             pdf,
             "SpaceFarm Box",
             [
-                "Simulador de viabilidade agricola planetaria com dados reais de regolito Apollo.",
+                "Simulador agricola planetario com dataset integrado, fontes reais e modelagem explicita.",
                 "Global Solution 2026.1 - Solucoes Cognitivas para a Nova Economia Espacial.",
             ],
         )
@@ -265,6 +297,8 @@ def gerar_slides():
             "Dados e metodo",
             [
                 "256 observacoes de Arabidopsis em Apollo 11, 12, 17 e JSC-1A.",
+                "126 cenarios integrados combinam gravidade, radiacao, poeira, atmosfera e cultivo.",
+                "Fontes reais incluem NASA Moon Facts, OSDR/GeneLab, RadLab, ECLSS e estudos Apollo.",
                 "Validacao Leave-One-Plate-Out com referencia JSC-1A calculada apenas no treino.",
                 "Hashes SHA-256 conectam datasets, modelos e resultados.",
             ],
@@ -295,7 +329,8 @@ def gerar_slides():
             "Sistema integrado",
             [
                 "ESP32: sensores redundantes, atuadores, alertas e telemetria JSON.",
-                "Frontend WebGL: simulacao, Luna AI, relatorios e Web Serial.",
+                "Frontend WebGL: dashboard responsivo, cena 3D, Luna AI, relatorios e Web Serial.",
+                "Luna AI considera radiacao, dose interna, pressao, O2, CO2, poeira e crescimento.",
                 "Cloud: JSON no S3 aciona Lambda e persiste no RDS com logs CloudWatch.",
                 "Oracle: cinco tabelas relacionais e consultas Python.",
             ],
@@ -315,6 +350,8 @@ def gerar_slides():
             [
                 "Somente Arabidopsis Col-0, quatro substratos e dias 0 a 20.",
                 "Experimento original realizado na Terra, nao na superficie lunar.",
+                "O dataset integrado nao representa uma estufa lunar real em operacao.",
+                "Variaveis sem medicao conjunta publicada sao modeladas e identificadas.",
                 "Pendentes: evidencias reais AWS/Oracle e gravacao do pitch de ate 5 minutos.",
             ],
         )

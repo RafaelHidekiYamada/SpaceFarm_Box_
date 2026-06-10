@@ -1,0 +1,70 @@
+SPACEFARM BOX - TESTE DO DATASET INTEGRADO
+
+Data do teste:
+10/06/2026
+
+Arquivos adicionados:
+- data/integrated_dataset/spacefarm_dataset_lunar_plant_integrado.csv
+- data/integrated_dataset/spacefarm_dataset_lunar_plant_integrado.xlsx
+- data/integrated_dataset/spacefarm_dataset_lunar_plant_integrado.json
+- data/integrated_dataset/README_DATASET_SPACEFARM.txt
+- apps/web_simulator/data/spacefarm_dataset_lunar_plant_integrado.json
+- docs/METODOLOGIA_DADOS_REAIS.md
+- deliverables/dataset/dicionario_variaveis.md
+- src/spacefarm_box/dataset_integrado.py
+- tests/test_dataset_integrado.py
+- apps/web_simulator/assets/spacefarm-favicon.svg
+
+Variáveis novas exibidas:
+- gravidade, pressão externa, temperatura externa e ciclo térmico;
+- poeira lunar e impacto da poeira no habitat;
+- radiação externa, dose interna, blindagem, transmissão e risco;
+- O2, CO2, pressão, umidade e atmosfera fechada;
+- transporte de água e nutrientes, convecção reduzida e estresse metabólico;
+- crescimento integrado, referência prevista, comparação terrestre e estágio;
+- grupo experimental, validação, fonte e organismo.
+
+Funções testadas:
+- carregamento do JSON local com 126 registros;
+- igualdade SHA-256 entre JSON canônico e cópia do simulador;
+- seleção por grupo experimental e dia da missão;
+- classificação NORMAL, ATENCAO e CRITICO;
+- troca das abas Dashboard, Plantio, Ambientes, Mission Control e Relatórios;
+- troca de ambiente Lua -> Marte -> Lua;
+- troca de semente Alface -> Arabidopsis;
+- botão Dia + e botão Dia -;
+- play e pause da evolução dos dias;
+- tela 3D Vida Real e HUD com 8 indicadores;
+- carregamento e exibição das novas variáveis;
+- abertura da Luna AI e recomendação baseada em poeira lunar;
+- seção metodológica da tela Relatórios;
+- layout responsivo em desktop, tablet e celular;
+- ausência de largura excedente e sobreposição horizontal;
+- HUD da cena 3D exibido abaixo da planta;
+- regeneração e leitura dos seis PDFs do projeto;
+- sintaxe JavaScript, lint Python e compilação do pacote.
+
+Erros encontrados e corrigidos:
+- favicon ausente gerava HTTP 404 no console do navegador;
+  corrigido com assets/spacefarm-favicon.svg.
+- coluna de telemetria esticava o mapa e o cartão da Luna AI;
+  corrigido com altura controlada e rolagem interna no desktop.
+- HUD de vida real cobria a planta na cena 3D;
+  corrigido com uma coluna visual própria abaixo da cena.
+- botão flutuante da Luna sobrepunha relatórios e controles no desktop;
+  removido no desktop e preservado no celular.
+- cartão de região cobria o planeta em telas estreitas;
+  corrigido com espaço reservado e largura fluida.
+- nenhum erro JavaScript permaneceu no teste headless final.
+
+Resultados:
+- 35 testes focados no dataset, simulador e risco: APROVADOS.
+- motor de decisão da Luna AI: 5/5 cenários APROVADOS.
+- navegador Chrome headless em http://localhost:8000: 0 erros de console.
+- layout validado em 1920x1080, 1366x768, 1024x768 e largura móvel.
+- 6 PDFs regenerados, abertos com pypdf e validados pela assinatura PDF.
+- suíte completa do repositório: 169 testes APROVADOS.
+
+Status final:
+APROVADO PARA O ESCOPO DO DATASET INTEGRADO E DO SIMULADOR.
+SCHEMA, ADAPTADOR PYTHON E PDF ORACLE ALINHADOS AO MODELO ATUAL DE 10 TABELAS.

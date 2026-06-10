@@ -734,13 +734,15 @@ button {
 
 .overview-grid {
   display: grid;
-  grid-template-columns: minmax(560px, 1.65fr) minmax(320px, 0.72fr);
+  grid-template-columns: minmax(540px, 1.4fr) minmax(390px, 0.8fr);
   gap: 14px;
+  align-items: start;
 }
 
 .planet-console {
   min-height: 600px;
   overflow: hidden;
+  align-self: start;
 }
 
 .panel-corners::before,
@@ -1326,10 +1328,24 @@ button {
   display: grid;
   grid-template-rows: 1fr auto;
   gap: 14px;
+  align-self: start;
 }
 
 .telemetry-panel {
   padding: 20px;
+  max-height: 492px;
+  overflow-y: auto;
+  scrollbar-color: rgba(73, 181, 255, 0.42) transparent;
+  scrollbar-width: thin;
+}
+
+.telemetry-panel::-webkit-scrollbar {
+  width: 7px;
+}
+
+.telemetry-panel::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(73, 181, 255, 0.34);
 }
 
 .telemetry-source-bar {
@@ -4183,7 +4199,7 @@ input[type="range"] {
 @media (max-width: 1350px) {
   .overview-grid,
   .lower-dashboard {
-    grid-template-columns: minmax(520px, 1.4fr) minmax(300px, .7fr);
+    grid-template-columns: minmax(500px, 1.28fr) minmax(370px, .82fr);
   }
 
   .planet-console {
@@ -4221,20 +4237,23 @@ input[type="range"] {
   }
 
   .telemetry-stack {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
   }
 
   .alert-card {
-    grid-template-columns: 40px 1fr;
+    grid-template-columns: 40px 1fr auto;
+    align-self: start;
   }
 
   .alert-card button {
-    grid-column: 1 / -1;
+    grid-column: auto;
   }
 
   .telemetry-panel {
     min-width: 0;
+    max-height: none;
+    overflow: visible;
   }
 
   .control-kpis {
@@ -5345,5 +5364,497 @@ input[type="range"] {
   .actuator-grid,
   .ai-evidence {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Integrated lunar dataset */
+.topbar {
+  grid-template-columns: 260px minmax(520px, 1fr) auto;
+}
+
+.top-navigation {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.top-nav-item {
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  font: 8px var(--font-mono);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  transition: 160ms ease;
+}
+
+.top-nav-item:hover,
+.top-nav-item.active {
+  color: var(--text);
+  border-color: rgba(98, 214, 255, 0.24);
+  background: rgba(57, 139, 188, 0.12);
+}
+
+.dataset-disclaimer {
+  display: grid;
+  grid-template-columns: auto minmax(260px, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-color: rgba(98, 214, 255, 0.22);
+}
+
+.dataset-disclaimer strong,
+.dataset-disclaimer p {
+  margin: 0;
+}
+
+.dataset-disclaimer strong {
+  font: 500 12px var(--font-display);
+}
+
+.dataset-disclaimer p {
+  margin-top: 3px;
+  color: var(--muted-light);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.dataset-disclaimer > span:last-child {
+  color: var(--cyan);
+  font: 7px var(--font-mono);
+  text-align: right;
+}
+
+.environment-facts {
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.environment-facts div {
+  min-width: 0;
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+.environment-facts strong {
+  overflow: hidden;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.integrated-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.integrated-telemetry-grid > span {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid rgba(98, 214, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(23, 57, 78, 0.13);
+}
+
+.integrated-telemetry-grid small,
+.integrated-telemetry-grid strong {
+  display: block;
+}
+
+.integrated-telemetry-grid small {
+  color: var(--muted);
+  font: 5px var(--font-mono);
+}
+
+.integrated-telemetry-grid strong {
+  margin-top: 3px;
+  overflow: hidden;
+  font: 8px var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dataset-evidence-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.dataset-evidence-strip > span {
+  min-width: 0;
+  padding: 8px;
+  border-left: 2px solid rgba(85, 245, 163, 0.34);
+  border-radius: 0 7px 7px 0;
+  background: rgba(85, 245, 163, 0.045);
+}
+
+.dataset-evidence-strip small,
+.dataset-evidence-strip strong {
+  display: block;
+}
+
+.dataset-evidence-strip small {
+  color: var(--muted);
+  font: 5px var(--font-mono);
+}
+
+.dataset-evidence-strip strong {
+  margin-top: 3px;
+  overflow: hidden;
+  font: 7px var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.real-life-label {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 6;
+  padding: 5px 7px;
+  border: 1px solid rgba(98, 214, 255, 0.22);
+  border-radius: 5px;
+  color: var(--cyan);
+  background: rgba(2, 15, 22, 0.78);
+  font: 5px var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.real-life-hud {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(2, 72px);
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid rgba(98, 214, 255, 0.16);
+  border-radius: 7px;
+  background: rgba(2, 12, 18, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.real-life-hud span {
+  min-width: 0;
+  padding: 3px 4px;
+  border-left: 1px solid rgba(98, 214, 255, 0.18);
+}
+
+.real-life-hud small,
+.real-life-hud strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.real-life-hud small {
+  color: var(--muted);
+  font: 4px var(--font-mono);
+}
+
+.real-life-hud strong {
+  margin-top: 2px;
+  color: var(--green);
+  font: 7px var(--font-mono);
+}
+
+.dust-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(213, 187, 145, 0.65) 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 18%, rgba(213, 187, 145, 0.5) 0 1px, transparent 2px),
+    radial-gradient(circle at 48% 52%, rgba(213, 187, 145, 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 74%, rgba(213, 187, 145, 0.6) 0 1px, transparent 2px);
+  background-size: 43px 41px, 57px 53px, 37px 49px, 61px 47px;
+  transition: opacity 220ms ease;
+}
+
+.plant-3d-viewport.dust-high .dust-particles {
+  opacity: 0.68;
+  animation: lunarDustDrift 7s linear infinite;
+}
+
+.plant-3d-viewport.radiation-high {
+  box-shadow:
+    inset 0 0 38px rgba(255, 76, 91, 0.18),
+    0 0 30px rgba(255, 76, 91, 0.12);
+}
+
+.plant-3d-viewport.radiation-high::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 20%, rgba(255, 68, 83, 0.2), transparent 56%);
+  animation: radiationPulse 2.4s ease-in-out infinite;
+}
+
+.plant-3d-viewport.critical-risk,
+.alert-card.critical-risk {
+  border-color: rgba(255, 100, 119, 0.58);
+  box-shadow: 0 0 28px rgba(255, 70, 91, 0.16);
+}
+
+.ai-drawer.critical-risk {
+  border-left-color: rgba(255, 100, 119, 0.75);
+  box-shadow: -20px 0 70px rgba(255, 50, 70, 0.18);
+}
+
+.ai-drawer.critical-risk .ai-diagnostic-strip strong {
+  color: var(--red);
+}
+
+.environment-data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.integrated-data-panel {
+  padding: 18px;
+}
+
+.dataset-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dataset-metric-grid > span {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(30, 67, 91, 0.12);
+}
+
+.dataset-metric-grid small,
+.dataset-metric-grid strong {
+  display: block;
+}
+
+.dataset-metric-grid small {
+  color: var(--muted);
+  font: 6px var(--font-mono);
+}
+
+.dataset-metric-grid strong {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  font: 9px/1.4 var(--font-mono);
+}
+
+.dataset-source-line {
+  margin: 10px 0 0;
+  color: var(--muted-light);
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.integrated-report-summary {
+  margin-top: 12px;
+  padding: 18px 20px;
+}
+
+.integrated-report-summary h2 {
+  margin: 4px 0 12px;
+  font: 500 18px var(--font-display);
+}
+
+.method-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.method-summary-grid > span {
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(31, 68, 91, 0.11);
+}
+
+.method-summary-grid small,
+.method-summary-grid strong {
+  display: block;
+}
+
+.method-summary-grid small {
+  color: var(--cyan);
+  font: 6px var(--font-mono);
+}
+
+.method-summary-grid strong {
+  margin-top: 6px;
+  color: var(--muted-light);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+@keyframes lunarDustDrift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 43px 41px, -57px 53px, 37px -49px, -61px -47px; }
+}
+
+@keyframes radiationPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 1280px) {
+  .topbar {
+    grid-template-columns: 220px minmax(430px, 1fr) auto;
+  }
+
+  .top-nav-item {
+    padding-right: 7px;
+    padding-left: 7px;
+    font-size: 7px;
+  }
+
+  .method-summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1120px) {
+  .topbar {
+    grid-template-columns: 210px 1fr auto;
+  }
+
+  .top-navigation {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  .environment-data-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .top-navigation {
+    display: none;
+  }
+
+  .dataset-disclaimer {
+    grid-template-columns: 1fr;
+  }
+
+  .dataset-disclaimer > span:last-child {
+    text-align: left;
+  }
+
+  .environment-facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .environment-facts div:last-child {
+    grid-column: auto;
+  }
+
+  .integrated-telemetry-grid,
+  .dataset-metric-grid,
+  .dataset-evidence-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .method-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .real-life-hud {
+    grid-template-columns: repeat(2, 64px);
+  }
+}
+
+@media (max-width: 430px) {
+  .integrated-telemetry-grid,
+  .dataset-metric-grid,
+  .dataset-evidence-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .real-life-hud {
+    right: 5px;
+    bottom: 5px;
+    grid-template-columns: repeat(2, 58px);
+  }
+}
+
+/* Layout stabilization */
+.plant-visual-column {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+}
+
+.real-life-hud {
+  position: static;
+  right: auto;
+  bottom: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 761px) {
+  .luna-orb-button {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .planet-stage {
+    min-height: 470px;
+    padding-bottom: 112px;
+  }
+
+  .region-card {
+    right: 12px;
+    bottom: 10px;
+    left: 12px;
+    width: auto;
+  }
+
+  .alert-card button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .real-life-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 430px) {
+  .region-card {
+    width: auto;
+  }
+
+  .real-life-hud {
+    right: auto;
+    bottom: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

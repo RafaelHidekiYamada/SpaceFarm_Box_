@@ -1,8 +1,8 @@
 (function attachSpaceFarmCore(globalScope) {
   "use strict";
 
-  const VERSION = "2.0.0";
-  const SCHEMA_VERSION = "spacefarm.telemetry.v2";
+  const VERSION = "3.0.0";
+  const SCHEMA_VERSION = "spacefarm.telemetry.v3";
 
   const clamp = (value, minimum, maximum) =>
     Math.max(minimum, Math.min(maximum, value));
@@ -88,7 +88,91 @@
       critical: [0, 0.8],
       source: "Referência de engenharia; requer dosímetro para validação",
     },
+    externalRadiationMsvDay: {
+      label: "Radiação externa",
+      unit: "mSv/d",
+      target: 0.9,
+      normal: [0, 1.3],
+      critical: [0, 2],
+      source: "NASA RadLab / Artemis I e modelagem explícita do dataset integrado",
+    },
+    internalDoseMsvDay: {
+      label: "Dose interna estimada",
+      unit: "mSv/d",
+      target: 0.2,
+      normal: [0, 0.5],
+      critical: [0, 0.8],
+      source: "Dose modelada a partir da radiação externa e transmissão da blindagem",
+    },
+    radiationTransmissionPct: {
+      label: "Transmissão de radiação",
+      unit: "%",
+      target: 20,
+      normal: [0, 40],
+      critical: [0, 60],
+      source: "Proxy de blindagem baseado em NASA RadLab / Artemis I",
+    },
+    oxygenPct: {
+      label: "Oxigênio interno",
+      unit: "%",
+      target: 20.9,
+      normal: [20, 23],
+      critical: [18, 24],
+      source: "Faixa operacional de atmosfera fechada / ECLSS",
+    },
+    dustIndex: {
+      label: "Índice de poeira lunar",
+      unit: "índice",
+      target: 0.2,
+      normal: [0, 0.45],
+      critical: [0, 0.7],
+      source: "NASA lunar regolith hazards com atividade modelada no dataset",
+    },
+    waterTransportIndex: {
+      label: "Transporte de água",
+      unit: "índice",
+      target: 1,
+      normal: [0.76, 1.1],
+      critical: [0.65, 1.2],
+      source: "Modelagem explícita de transporte em gravidade parcial",
+    },
+    nutrientTransportIndex: {
+      label: "Transporte de nutrientes",
+      unit: "índice",
+      target: 1,
+      normal: [0.79, 1.1],
+      critical: [0.65, 1.2],
+      source: "Modelagem explícita de transporte em gravidade parcial",
+    },
+    growthVsPredictedPct: {
+      label: "Crescimento real versus previsto",
+      unit: "%",
+      target: 100,
+      normal: [80, 115],
+      critical: [65, 130],
+      source: "Comparação entre a curva integrada e a referência terrestre",
+    },
   };
+
+  const RISK_METRICS = [
+    "temperature",
+    "humidity",
+    "soilMoisture",
+    "pressure",
+    "co2Ppm",
+    "oxygenPct",
+    "ppfd",
+    "ph",
+    "ec",
+    "vpd",
+    "externalRadiationMsvDay",
+    "internalDoseMsvDay",
+    "radiationTransmissionPct",
+    "dustIndex",
+    "waterTransportIndex",
+    "nutrientTransportIndex",
+    "growthVsPredictedPct",
+  ];
 
   const ENVIRONMENTS = {
     moon: {
@@ -178,6 +262,21 @@
       sourceQuality: "estimated",
       timestamp: new Date().toISOString(),
       elapsedHours: Number(options.elapsedHours || 0),
+      gravityG: Number(options.gravityG ?? environment.gravityG),
+      externalPressurePa: Number(
+        options.externalPressurePa ?? environment.externalPressureHpa * 100
+      ),
+      externalTemperatureC: Number(
+        options.externalTemperatureC ??
+          externalTemperature(environmentId, Number(options.elapsedHours || 0))
+      ),
+      externalTemperatureMinC: Number(
+        options.externalTemperatureMinC ?? environment.nightTemperatureC
+      ),
+      externalTemperatureMaxC: Number(
+        options.externalTemperatureMaxC ?? environment.dayTemperatureC
+      ),
+      thermalCyclePhase: options.thermalCyclePhase || "ciclo_modelado",
       temperature: Number(options.temperature ?? 23),
       humidity: Number(options.humidity ?? 60),
       soilMoisture: Number(options.soilMoisture ?? 56),
@@ -191,6 +290,34 @@
         options.radiationMsvDay ??
           environment.radiationMsvDay * environment.shieldingTransmission
       ),
+      externalRadiationMsvDay: Number(
+        options.externalRadiationMsvDay ?? environment.radiationMsvDay
+      ),
+      internalDoseMsvDay: Number(
+        options.internalDoseMsvDay ??
+          environment.radiationMsvDay * environment.shieldingTransmission
+      ),
+      radiationTransmissionPct: Number(
+        options.radiationTransmissionPct ?? environment.shieldingTransmission * 100
+      ),
+      shieldingEfficiencyPct: Number(
+        options.shieldingEfficiencyPct ?? (1 - environment.shieldingTransmission) * 100
+      ),
+      dustIndex: Number(options.dustIndex ?? (environmentId === "moon" ? 0.28 : 0)),
+      dustImpactPct: Number(options.dustImpactPct ?? (environmentId === "moon" ? 1.8 : 0)),
+      waterTransportIndex: Number(options.waterTransportIndex ?? 0.92),
+      nutrientTransportIndex: Number(options.nutrientTransportIndex ?? 0.92),
+      reducedConvectionIndex: Number(
+        options.reducedConvectionIndex ?? (environmentId === "moon" ? 0.35 : 1)
+      ),
+      radiationMetabolismStressIndex: Number(
+        options.radiationMetabolismStressIndex ?? 0.08
+      ),
+      growthActualMm: options.growthActualMm ?? null,
+      growthPredictedMm: options.growthPredictedMm ?? null,
+      growthVsPredictedPct: Number(options.growthVsPredictedPct ?? 100),
+      closedAtmosphereStatus: options.closedAtmosphereStatus || "FECHADA / CONTROLADA",
+      habitatControlStatus: options.habitatControlStatus || "CORE FÍSICO",
       ph: Number(options.ph ?? 5.7),
       ec: Number(options.ec ?? 1.2),
       airFlow: Number(options.airFlow ?? 0.45),
@@ -257,6 +384,12 @@
     next.actuators = automaticActuators(next, missionHour, photoperiodHours);
 
     const outside = externalTemperature(environmentId, next.elapsedHours);
+    next.gravityG = environment.gravityG;
+    next.externalPressurePa = environment.externalPressureHpa * 100;
+    next.externalTemperatureC = outside;
+    next.externalTemperatureMinC = environment.nightTemperatureC;
+    next.externalTemperatureMaxC = environment.dayTemperatureC;
+    next.thermalCyclePhase = "ciclo_modelado";
     const passiveLeak = (outside - next.temperature) * 0.000035 * dtHours;
     const ledHeat = next.actuators.light ? 0.085 * dtHours : 0;
     const fanCooling = next.actuators.fan ? (23 - next.temperature) * 0.19 * dtHours : 0;
@@ -316,6 +449,10 @@
 
     next.radiationMsvDay =
       environment.radiationMsvDay * environment.shieldingTransmission;
+    next.externalRadiationMsvDay = environment.radiationMsvDay;
+    next.internalDoseMsvDay = next.radiationMsvDay;
+    next.radiationTransmissionPct = environment.shieldingTransmission * 100;
+    next.shieldingEfficiencyPct = (1 - environment.shieldingTransmission) * 100;
     next.airFlow = next.actuators.fan ? 0.8 : 0.35;
     next.waterRecoveredPct = clamp(
       82 + (next.actuators.fan ? 3 : 0) - Math.max(0, 45 - next.soilMoisture) * 0.2,
@@ -473,20 +610,8 @@
   }
 
   function assessTelemetry(telemetry, context = {}) {
-    const metrics = [
-      "temperature",
-      "humidity",
-      "soilMoisture",
-      "pressure",
-      "co2Ppm",
-      "ppfd",
-      "ph",
-      "ec",
-      "vpd",
-      "radiationMsvDay",
-    ];
     const statuses = Object.fromEntries(
-      metrics.map((metric) => [metric, variableStatus(metric, telemetry[metric])]),
+      RISK_METRICS.map((metric) => [metric, variableStatus(metric, telemetry[metric])]),
     );
     const available = Object.values(statuses).filter((status) => status.level !== "UNAVAILABLE");
     const critical = available.filter((status) => status.level === "CRITICAL").length;
@@ -497,7 +622,7 @@
         ? "ATENCAO"
         : "NORMAL";
     const sourcePenalty = telemetry.source === "ESP32" ? 0 : 10;
-    const availabilityRatio = available.length / metrics.length;
+    const availabilityRatio = available.length / RISK_METRICS.length;
     const confidence = Math.round(clamp(
       58 + availabilityRatio * 30 - sourcePenalty,
       35,
@@ -512,7 +637,7 @@
       statuses,
       recommendations,
       availableMetrics: available.length,
-      totalMetrics: metrics.length,
+      totalMetrics: RISK_METRICS.length,
       validation: validateDecisionEngine(),
     };
   }
@@ -546,6 +671,39 @@
         hardwareCommand: null,
         safety: "Intertravamento obrigatório; o ESP32 atual não controla pressurização.",
         affectedElement: "pressureValue",
+      });
+    }
+    if (
+      statuses.internalDoseMsvDay.level === "CRITICAL" ||
+      (
+        statuses.externalRadiationMsvDay.level !== "NORMAL" &&
+        statuses.radiationTransmissionPct.level !== "NORMAL"
+      )
+    ) {
+      add({
+        ...recommendationBase("radiationTransmissionPct", telemetry, confidence),
+        id: "radiation_shielding",
+        category: "PROTEÇÃO RADIOLÓGICA",
+        title: "Reforçar blindagem do habitat",
+        description:
+          "Radiação externa e transmissão elevadas exigem revisão das camadas de blindagem e da ocupação.",
+        action: null,
+        hardwareCommand: null,
+        safety: "Ação de engenharia; não existe atuador de blindagem no hardware atual.",
+        affectedElement: "radiationTransmissionValue",
+      });
+    }
+    if (statuses.oxygenPct.level !== "NORMAL" && telemetry.oxygenPct < 20) {
+      add({
+        ...recommendationBase("oxygenPct", telemetry, confidence),
+        id: "oxygen_support_review",
+        category: "SUPORTE DE VIDA",
+        title: "Revisar suporte de vida e O₂",
+        description: "Verificar geração, mistura e recirculação de oxigênio da atmosfera fechada.",
+        action: null,
+        hardwareCommand: null,
+        safety: "Confirmar a leitura com sensor redundante antes de qualquer correção.",
+        affectedElement: "oxygenValue",
       });
     }
     if (statuses.temperature.level !== "NORMAL" && telemetry.temperature > 28) {
@@ -600,17 +758,69 @@
         affectedElement: "lightValue",
       });
     }
-    if (statuses.co2Ppm.level !== "UNAVAILABLE" && telemetry.co2Ppm < 600) {
+    if (statuses.co2Ppm.level !== "NORMAL" && statuses.co2Ppm.level !== "UNAVAILABLE") {
       add({
         ...recommendationBase("co2Ppm", telemetry, Math.max(35, confidence - 8)),
-        id: "co2_recovery",
+        id: "co2_atmosphere_adjustment",
         category: "ATMOSFERA",
-        title: "Corrigir CO₂ do habitat",
-        description: "Dosar CO₂ somente com sensor NDIR válido e controle de concentração fechado.",
-        action: { actuator: "co2Injector", value: true },
+        title: "Ajustar CO₂ do habitat",
+        description:
+          telemetry.co2Ppm < 600
+            ? "Elevar CO₂ com controle fechado e sensor NDIR válido."
+            : "Reduzir CO₂ por renovação controlada e revisar o balanço metabólico.",
+        action: telemetry.co2Ppm < 600
+          ? { actuator: "co2Injector", value: true }
+          : { actuator: "fan", value: true, durationSeconds: 30 },
         hardwareCommand: null,
         safety: "O hardware atual não possui sensor nem injetor de CO₂.",
         affectedElement: "co2Value",
+      });
+    }
+    if (statuses.dustIndex.level !== "NORMAL" && statuses.dustIndex.level !== "UNAVAILABLE") {
+      add({
+        ...recommendationBase("dustIndex", telemetry, confidence),
+        id: "lunar_dust_maintenance",
+        category: "POEIRA LUNAR",
+        title: "Executar protocolo de remoção de poeira",
+        description: "Limpar filtros, painéis, radiadores e vedações antes da próxima operação externa.",
+        action: null,
+        hardwareCommand: null,
+        safety: "Evitar dispersão interna; registrar perda de eficiência do habitat.",
+        affectedElement: "dustIndexValue",
+      });
+    }
+    if (
+      ["ATTENTION", "CRITICAL"].includes(statuses.waterTransportIndex.level) ||
+      ["ATTENTION", "CRITICAL"].includes(statuses.nutrientTransportIndex.level)
+    ) {
+      add({
+        ...recommendationBase("waterTransportIndex", telemetry, confidence),
+        id: "transport_recovery",
+        category: "TRANSPORTE RADICULAR",
+        title: "Ajustar irrigação e substrato",
+        description:
+          "O transporte de água ou nutrientes está prejudicado; revisar pulsos, capilaridade, aeração e solução nutritiva.",
+        action: { actuator: "pump", value: true, durationSeconds: 8 },
+        hardwareCommand: "PULSO_BOMBA=8",
+        safety: "Aplicar pulso curto e reavaliar umidade, drenagem e condutividade.",
+        affectedElement: "waterTransportValue",
+      });
+    }
+    if (
+      statuses.growthVsPredictedPct.level !== "NORMAL" &&
+      telemetry.growthVsPredictedPct < 90
+    ) {
+      add({
+        ...recommendationBase("growthVsPredictedPct", telemetry, confidence),
+        id: "growth_gap_review",
+        category: "DESEMPENHO BIOLÓGICO",
+        title: "Investigar crescimento abaixo do previsto",
+        description:
+          "Revisar luz, água, nutrientes, radiação e transporte antes de alterar a curva de colheita.",
+        action: null,
+        hardwareCommand: null,
+        safety: "A comparação é modelada e deve ser interpretada com a incerteza do dataset integrado.",
+        affectedElement: "growthComparisonValue",
       });
     }
 
@@ -733,20 +943,8 @@
   }
 
   function assessTelemetryWithoutValidation(telemetry) {
-    const metrics = [
-      "temperature",
-      "humidity",
-      "soilMoisture",
-      "pressure",
-      "co2Ppm",
-      "ppfd",
-      "ph",
-      "ec",
-      "vpd",
-      "radiationMsvDay",
-    ];
     const statuses = Object.fromEntries(
-      metrics.map((metric) => [metric, variableStatus(metric, telemetry[metric])]),
+      RISK_METRICS.map((metric) => [metric, variableStatus(metric, telemetry[metric])]),
     );
     const available = Object.values(statuses).filter((status) => status.level !== "UNAVAILABLE");
     const critical = available.filter((status) => status.level === "CRITICAL").length;

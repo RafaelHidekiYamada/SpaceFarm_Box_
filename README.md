@@ -111,6 +111,31 @@ O suporte atual e restrito a Lua, Arabidopsis thaliana Col-0 e dias 0 a 20.
 Veja `examples/agriculture_space/README.md` para o contrato JSON e os limites
 cientificos.
 
+## Dataset integrado
+
+O SpaceFarm Box utiliza um dataset integrado baseado em dados reais, referências científicas e modelagem explícita. Como ainda não existe um dataset público único contendo simultaneamente crescimento vegetal em uma estufa lunar real, radiação lunar, gravidade parcial, poeira lunar, atmosfera interna controlada, pressão, CO₂, O₂, umidade, transporte de água/nutrientes e comparação com controle terrestre, o projeto combina fontes confiáveis e modela a telemetria operacional da estufa para fins acadêmicos e de simulação.
+
+Os arquivos canônicos estão em `data/integrated_dataset/` nos formatos CSV,
+XLSX e JSON. O simulador usa uma cópia local otimizada do JSON em
+`apps/web_simulator/data/` e tenta o caminho canônico como fallback.
+
+O dataset contém 126 registros divididos entre controle terrestre, referência
+ISS/microgravidade e habitat lunar integrado. Constantes e referências vêm de
+NASA Moon Facts/Glenn, Weather on the Moon, OSDR/GeneLab, RadLab/Artemis I,
+ECLSS/Advanced Plant Habitat e materiais sobre poeira lunar/regolito.
+Telemetria interna, dose após blindagem, transporte, poeira diária e crescimento
+integrado são modelados explicitamente.
+
+O pacote Python expõe `carregar_dataset_integrado`,
+`selecionar_registro_integrado`, `avaliar_risco_integrado` e
+`classificar_risco_integrado` para uso por CLI, análises e integrações.
+
+Consulte:
+
+- `docs/METODOLOGIA_DADOS_REAIS.md`;
+- `deliverables/dataset/dicionario_variaveis.md`;
+- `data/integrated_dataset/README_DATASET_SPACEFARM.txt`.
+
 ## Simulador web
 
 Inicie o frontend 3D a partir da raiz do projeto:

@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import math
 import re
@@ -199,3 +200,71 @@ def test_curva_apollo17_do_frontend_corresponde_ao_modelo():
     assert float(
         re.search(r"conformalCoveragePct: ([\d.]+)", bloco).group(1)
     ) == pytest.approx(intervalo["cobertura_empirica_pct"])
+
+
+def test_dataset_integrado_esta_disponivel_e_sincronizado():
+    canonical = (
+        RAIZ
+        / "data/integrated_dataset"
+        / "spacefarm_dataset_lunar_plant_integrado.json"
+    )
+    local = SIMULADOR / "data/spacefarm_dataset_lunar_plant_integrado.json"
+    for nome in (
+        "spacefarm_dataset_lunar_plant_integrado.csv",
+        "spacefarm_dataset_lunar_plant_integrado.xlsx",
+        "spacefarm_dataset_lunar_plant_integrado.json",
+        "README_DATASET_SPACEFARM.txt",
+    ):
+        assert (RAIZ / "data/integrated_dataset" / nome).is_file()
+
+    assert hashlib.sha256(canonical.read_bytes()).hexdigest() == hashlib.sha256(
+        local.read_bytes()
+    ).hexdigest()
+
+    registros = json.loads(canonical.read_text(encoding="utf-8"))
+    assert len(registros) == 126
+    grupos = {}
+    for registro in registros:
+        grupos[registro["condition_group"]] = grupos.get(
+            registro["condition_group"], 0
+        ) + 1
+    assert grupos == {
+        "EARTH_CONTROL_1G": 42,
+        "ISS_MICROGRAVITY_ARABIDOPSIS_REFERENCE": 42,
+        "LUNAR_HABITAT_0_165G_INTEGRATED": 42,
+    }
+
+
+def test_simulador_expoe_variaveis_e_navegacao_do_dataset_integrado():
+    html = (SIMULADOR / "index.html").read_text(encoding="utf-8")
+    javascript = (SIMULADOR / "script.js").read_text(encoding="utf-8")
+    core = (SIMULADOR / "spacefarm-core.js").read_text(encoding="utf-8")
+
+    for aba in ("Dashboard", "Plantio", "Ambientes", "Mission Control", "Relatórios"):
+        assert aba in html
+
+    for identificador in (
+        "externalRadiationValue",
+        "internalDoseValue",
+        "radiationTransmissionValue",
+        "dustIndexValue",
+        "waterTransportValue",
+        "growthComparisonValue",
+        "hudGrowth",
+        "environmentEvidenceClass",
+    ):
+        assert f'id="{identificador}"' in html
+
+    assert "INTEGRATED_DATASET_PATHS" in javascript
+    assert "syncHabitatFromIntegratedDataset" in javascript
+    for metrica in (
+        "externalRadiationMsvDay",
+        "internalDoseMsvDay",
+        "radiationTransmissionPct",
+        "oxygenPct",
+        "dustIndex",
+        "waterTransportIndex",
+        "nutrientTransportIndex",
+        "growthVsPredictedPct",
+    ):
+        assert metrica in core

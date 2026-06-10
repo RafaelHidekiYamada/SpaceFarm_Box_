@@ -58,34 +58,46 @@ def test_pdfs_obrigatorios_foram_gerados():
 
 def test_schema_oracle_atende_minimos_da_disciplina():
     sql = (RAIZ / "deliverables/oracle" / "spacefarm_schema.sql").read_text(encoding="utf-8")
-    assert len(re.findall(r"\bCREATE TABLE\b", sql, flags=re.I)) == 5
-    assert len(re.findall(r"\bPRIMARY KEY\b", sql, flags=re.I)) >= 5
-    assert len(re.findall(r"\bFOREIGN KEY\b", sql, flags=re.I)) >= 4
-    for tabela in ("SUBSTRATO", "PLANTA", "EXPERIMENTO", "MEDICAO", "PREDICAO_ML"):
+    tabelas = (
+        "TB_CORPO_CELESTE",
+        "TB_HABITAT",
+        "TB_SEMENTE",
+        "TB_SUBSTRATO",
+        "TB_CULTIVO",
+        "TB_SENSOR",
+        "TB_LEITURA_SENSOR",
+        "TB_MODELO_IA",
+        "TB_PREDICAO_RISCO",
+        "TB_ALERTA",
+    )
+    assert len(re.findall(r"\bCREATE TABLE\b", sql, flags=re.I)) == len(tabelas)
+    assert len(re.findall(r"\bPRIMARY KEY\b", sql, flags=re.I)) >= len(tabelas)
+    assert len(re.findall(r"\bFOREIGN KEY\b", sql, flags=re.I)) >= 9
+    for tabela in tabelas:
         assert len(
             re.findall(rf"\bINSERT INTO {tabela}\b", sql, flags=re.I)
         ) >= 5
-    assert "diametro_roseta_mm" in sql
-    assert "massa_fresca_mg" not in sql
+    for campo in (
+        "GRAVIDADE_RELATIVA",
+        "PRESSAO_ALVO_KPA",
+        "RADIACAO_CATEGORIA",
+        "CRESCIMENTO_PCT",
+        "RISCO_PREVISTO",
+    ):
+        assert campo in sql
 
 
-def test_quimica_do_oracle_corresponde_ao_dataset_canonico():
+def test_oracle_representa_cenario_lunar_e_arabidopsis():
     sql = (RAIZ / "deliverables/oracle/spacefarm_schema.sql").read_text(encoding="utf-8")
-    composicao = pd.read_csv(
-        RAIZ / "data/agricultura_espacial/composicao_substratos.csv"
-    ).set_index("substrato_id")
-    ids = {1: "APOLLO_11", 2: "APOLLO_12", 3: "APOLLO_17", 4: "JSC1A"}
-
-    for identificador, substrato in ids.items():
-        correspondencia = re.search(
-            rf"INSERT INTO SUBSTRATO VALUES \({identificador},.*?, "
-            rf"'(?:LUNAR_REAL|SIMULANTE)', ([\d.]+), ([\d.]+)\);",
-            sql,
-        )
-        assert correspondencia is not None
-        feo, sio2 = map(float, correspondencia.groups())
-        assert feo == composicao.loc[substrato, "feo_pct"]
-        assert sio2 == composicao.loc[substrato, "sio2_pct"]
+    assert re.search(
+        r"INSERT INTO TB_CORPO_CELESTE VALUES\s*"
+        r"\(1, 'Lua', 'LUA', 0\.16, -150, 110, 'ALTA'",
+        sql,
+        flags=re.I,
+    )
+    assert "'Arabidopsis lunar', 'Arabidopsis thaliana'" in sql
+    assert "'Regolito lunar tratado', 'REGOLITO_TRATADO'" in sql
+    assert "'NORMAL', 'ATENCAO', 'CRITICO'" in sql
 
 
 def test_cloud_documenta_evidencias_de_producao_pendentes():

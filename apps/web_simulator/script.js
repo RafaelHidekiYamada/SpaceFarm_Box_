@@ -3,6 +3,17 @@
 const core = window.SpaceFarmCore;
 if (!core) throw new Error("SpaceFarmCore nao foi carregado.");
 
+const INTEGRATED_DATASET_PATHS = [
+  "data/spacefarm_dataset_lunar_plant_integrado.json",
+  "../../data/integrated_dataset/spacefarm_dataset_lunar_plant_integrado.json",
+];
+
+const INTEGRATED_GROUPS = {
+  earth: "EARTH_CONTROL_1G",
+  iss: "ISS_MICROGRAVITY_ARABIDOPSIS_REFERENCE",
+  moon: "LUNAR_HABITAT_0_165G_INTEGRATED",
+};
+
 const environments = {
   moon: {
     name: "Lua",
@@ -307,6 +318,10 @@ const state = {
     health: 0,
     waterSavings: 0,
   },
+  integratedDataset: [],
+  integratedDatasetSource: null,
+  integratedDatasetError: null,
+  integratedSyncedRecordId: null,
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -362,6 +377,148 @@ const STORAGE_KEYS = {
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
+}
+
+function finiteNumber(value, fallback = null) {
+  if (value === null || value === undefined || value === "") return fallback;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function titleCaseLabel(value) {
+  return String(value || "N/D")
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+async function loadIntegratedDataset() {
+  let lastError = null;
+  for (const path of INTEGRATED_DATASET_PATHS) {
+    try {
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const records = await response.json();
+      if (!Array.isArray(records) || !records.length) {
+        throw new Error("JSON sem registros.");
+      }
+      state.integratedDataset = records;
+      state.integratedDatasetSource = path;
+      state.integratedDatasetError = null;
+      return records;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  state.integratedDataset = [];
+  state.integratedDatasetSource = null;
+  state.integratedDatasetError = lastError;
+  return [];
+}
+
+function datasetRecord(group, day = state.day) {
+  const rows = state.integratedDataset.filter((row) => row.condition_group === group);
+  if (!rows.length) return null;
+  const targetDay = Math.max(1, Math.round(Number(day) || 1));
+  return rows.reduce((closest, row) => {
+    if (!closest) return row;
+    return Math.abs(Number(row.mission_day) - targetDay) <
+      Math.abs(Number(closest.mission_day) - targetDay)
+      ? row
+      : closest;
+  }, null);
+}
+
+function integratedContext(day = state.day) {
+  const group = INTEGRATED_GROUPS[state.environment] || null;
+  return {
+    group,
+    current: group ? datasetRecord(group, day) : null,
+    earth: datasetRecord(INTEGRATED_GROUPS.earth, day),
+    iss: datasetRecord(INTEGRATED_GROUPS.iss, day),
+    lunar: datasetRecord(INTEGRATED_GROUPS.moon, day),
+  };
+}
+
+function integratedTelemetryFields(day = state.day) {
+  const context = integratedContext(day);
+  const record = context.current;
+  if (!record) return {};
+  const transmission = finiteNumber(record.radiation_shielding_transmission_pct);
+  const arabidopsisContext = state.cropId === "arabidopsis";
+  const growthActual = arabidopsisContext
+    ? finiteNumber(record.plant_height_mm)
+    : null;
+  const growthReference = arabidopsisContext
+    ? finiteNumber(context.earth?.plant_height_mm ?? record.earth_control_height_mm)
+    : null;
+  return {
+    integratedRecordId: record.record_id,
+    integratedMissionDay: record.mission_day,
+    integratedGroup: record.condition_group,
+    evidenceClass: record.evidence_class,
+    organism: record.organism,
+    gravityG: finiteNumber(record.gravity_g),
+    externalPressurePa: finiteNumber(record.external_pressure_pa),
+    externalAtmosphere: record.external_atmosphere,
+    externalTemperatureC: finiteNumber(record.lunar_surface_temp_c),
+    externalTemperatureMinC: finiteNumber(record.lunar_surface_temp_min_c_source),
+    externalTemperatureMaxC: finiteNumber(record.lunar_surface_temp_max_c_source),
+    thermalCyclePhase: record.thermal_cycle_phase,
+    dustIndex: finiteNumber(record.dust_activity_index_0_1),
+    dustImpactPct: finiteNumber(record.dust_effect_on_habitat_efficiency_loss_pct),
+    externalRadiationMsvDay: finiteNumber(record.external_radiation_dose_msv_day),
+    internalDoseMsvDay: finiteNumber(record.greenhouse_internal_dose_msv_day),
+    radiationMsvDay: finiteNumber(record.greenhouse_internal_dose_msv_day),
+    radiationTransmissionPct: transmission,
+    shieldingEfficiencyPct: transmission == null ? null : 100 - transmission,
+    shieldingModel: record.shielding_model,
+    pressure: finiteNumber(record.internal_pressure_kpa) == null
+      ? null
+      : finiteNumber(record.internal_pressure_kpa) * 10,
+    oxygenPct: finiteNumber(record.internal_o2_pct),
+    co2Ppm: finiteNumber(record.internal_co2_ppm),
+    humidity: finiteNumber(record.internal_humidity_pct),
+    temperature: finiteNumber(record.internal_temp_c),
+    waterTransportIndex: finiteNumber(record.water_transport_efficiency_index),
+    nutrientTransportIndex: finiteNumber(record.nutrient_transport_efficiency_index),
+    reducedConvectionIndex: finiteNumber(record.reduced_convection_index_0_1),
+    radiationMetabolismStressIndex: finiteNumber(
+      record.radiation_metabolism_stress_index,
+    ),
+    growthActualMm: growthActual,
+    growthPredictedMm: growthReference,
+    growthVsPredictedPct: arabidopsisContext
+      ? finiteNumber(record.growth_vs_earth_control_pct)
+      : null,
+    growthStageIntegrated: arabidopsisContext ? record.growth_stage : null,
+    experimentalEvidence: record.experimental_evidence,
+    analogueValidation: record.analogue_validation,
+    dataLimitations: record.data_limitations,
+    sourceLunarPhysics: record.source_lunar_physics,
+    sourceLunarTemperature: record.source_lunar_temperature,
+    sourceLunarAtmosphere: record.source_lunar_atmosphere,
+    sourceRadiation: record.source_radiation,
+    sourceHabitatAtmosphere: record.source_habitat_atmosphere,
+    sourcePlantGrowth: record.source_plant_growth,
+    sourceLunarDust: record.source_lunar_dust,
+    closedAtmosphereStatus: "FECHADA / CONTROLADA",
+    habitatControlStatus: "ECLSS / APH MODELADO",
+  };
+}
+
+function syncHabitatFromIntegratedDataset(day = state.day, force = false) {
+  if (state.telemetryMode !== "simulation") return;
+  const fields = integratedTelemetryFields(day);
+  if (!fields.integratedRecordId) return;
+  if (!force && fields.integratedRecordId === state.integratedSyncedRecordId) return;
+  state.habitat = core.deriveTelemetry({
+    ...state.habitat,
+    ...fields,
+    source: "INTEGRATED_DATASET_MODEL",
+    sourceQuality: "real_references_plus_explicit_modeling",
+  });
+  state.integratedSyncedRecordId = fields.integratedRecordId;
 }
 
 function currentEnvironment() {
@@ -568,7 +725,16 @@ function reportText(report) {
     `Pressao interna: ${nullableFormat(report.telemetry.pressure, 1, " hPa")}`,
     `PPFD: ${nullableFormat(report.telemetry.ppfd, 0, " umol/m2/s")}`,
     `CO2: ${nullableFormat(report.telemetry.co2Ppm, 0, " ppm")}`,
+    `O2: ${nullableFormat(report.telemetry.oxygenPct, 2, "%")}`,
+    `Radiacao externa: ${nullableFormat(report.telemetry.externalRadiationMsvDay, 3, " mSv/d")}`,
     `Radiacao interna: ${nullableFormat(report.telemetry.radiationMsvDay, 3, " mSv/d")}`,
+    `Transmissao da blindagem: ${nullableFormat(report.telemetry.radiationTransmissionPct, 1, "%")}`,
+    `Poeira lunar: ${nullableFormat(report.telemetry.dustIndex, 3)}`,
+    `Impacto da poeira: ${nullableFormat(report.telemetry.dustImpactPct, 2, "%")}`,
+    `Transporte de agua: ${nullableFormat(report.telemetry.waterTransportIndex, 3)}`,
+    `Transporte de nutrientes: ${nullableFormat(report.telemetry.nutrientTransportIndex, 3)}`,
+    `Crescimento integrado / referencia: ${nullableFormat(report.telemetry.growthActualMm, 2, " mm")} / ${nullableFormat(report.telemetry.growthPredictedMm, 2, " mm")}`,
+    `Crescimento vs controle terrestre: ${nullableFormat(report.telemetry.growthVsPredictedPct, 2, "%")}`,
     `pH: ${nullableFormat(report.telemetry.ph, 2)}`,
     `EC: ${nullableFormat(report.telemetry.ec, 2, " mS/cm")}`,
     `Saude do cenario: ${nullableFormat(report.telemetry.health, 1, "%")}`,
@@ -580,6 +746,9 @@ function reportText(report) {
     `Validacao do motor de decisao: ${validation.passed}/${validation.total}`,
     `Classe do modelo: ${biology.modelClass || "RELATORIO LEGADO"}`,
     `Limitacao: ${biology.note || "Sem metadados de incerteza nesta versao."}`,
+    `Grupo integrado: ${provenance.integratedGroup || "N/D"}`,
+    `Registro integrado: ${provenance.integratedRecordId || "N/D"}`,
+    `Dataset: ${provenance.integratedDatasetSource || "N/D"}`,
     "",
     "Armazenamento: SpaceFarm Local Archive / navegador local",
   ].join("\n");
@@ -678,7 +847,7 @@ function loadArchive() {
 
 function switchView(view) {
   state.view = view;
-  $$(".nav-item[data-view]").forEach((button) => {
+  $$(".nav-item[data-view], .top-nav-item[data-view]").forEach((button) => {
     button.classList.toggle("active", button.dataset.view === view);
   });
   $$(".view").forEach((section) => {
@@ -694,6 +863,9 @@ function switchView(view) {
   if (view === "reports") {
     renderLogs();
     renderReports();
+  }
+  if (view === "environments") {
+    updateIntegratedDatasetDisplays(state.telemetry);
   }
   playTone(420);
 }
@@ -878,17 +1050,42 @@ function nullableFormat(value, digits, suffix = "") {
 
 function telemetryProvenance(metric) {
   const source = activeTelemetrySource();
+  if (source.source === "INTEGRATED_DATASET_MODEL") return "DATASET + MODELO";
   if (source.source !== "ESP32") return "MODELO";
   if (metric === "ppfd") return source.lux == null ? "INDISPONIVEL" : "DERIVADO LDR";
   return source.sensorAvailability?.[metric] ? "SENSOR" : "INDISPONIVEL";
 }
 
 function calculateTelemetry() {
-  const source = activeTelemetrySource();
+  const activeSource = activeTelemetrySource();
+  const integrated = integratedTelemetryFields();
+  const source = { ...activeSource, ...integrated };
+  if (activeSource.source === "ESP32") {
+    [
+      "temperature",
+      "humidity",
+      "soilMoisture",
+      "reservoir",
+      "pressure",
+      "ppfd",
+      "co2Ppm",
+      "oxygenPct",
+      "radiationMsvDay",
+    ].forEach((metric) => {
+      if (activeSource[metric] != null) source[metric] = activeSource[metric];
+    });
+  }
   const suitability = core.agronomicSuitability(source, currentAgronomicContext());
   const assessment = core.assessTelemetry(source, currentAgronomicContext());
   const baselineGrowth = growthProgress(state.day, currentCrop().cycle, 1.55, currentCrop());
-  const growth = clamp(baselineGrowth * state.biologicalFactor, 0, 100);
+  const integratedGrowthFactor = source.growthVsPredictedPct == null
+    ? 1
+    : clamp(source.growthVsPredictedPct / 100, 0.35, 1.15);
+  const growth = clamp(
+    baselineGrowth * state.biologicalFactor * integratedGrowthFactor,
+    0,
+    100,
+  );
   const healthPenalty = assessment.critical * 18 + assessment.attention * 6;
   const health = clamp(suitability.suitability * 100 - healthPenalty, 5, 100);
   return {
@@ -915,15 +1112,181 @@ function updateActuatorDisplay(telemetry) {
 
 function updateTelemetrySourceDisplay(telemetry) {
   const hardware = telemetry.source === "ESP32";
-  $("#telemetryLiveBadge").innerHTML = `<i></i> ${hardware ? "ESP32" : "MODELO"}`;
+  const integrated = Boolean(telemetry.integratedRecordId);
+  $("#telemetryLiveBadge").innerHTML =
+    `<i></i> ${hardware ? "ESP32 + DATASET" : integrated ? "DATASET + MODELO" : "MODELO"}`;
   $("#telemetrySourceBadge").textContent = hardware
     ? `ESP32 / ${telemetry.schemaVersion || core.SCHEMA_VERSION}`
-    : `MODELO FISICO / CORE ${core.VERSION}`;
+    : integrated
+      ? `DATASET INTEGRADO / CORE ${core.VERSION}`
+      : `MODELO FISICO / CORE ${core.VERSION}`;
   $("#espLastUpdate").textContent = hardware && state.espLastPacketAt
     ? formatLocalDate(state.espLastPacketAt, true)
     : "SIMULACAO LOCAL";
   $("#connectEsp32").textContent = state.espConnected ? "ESP32 CONECTADO" : "CONECTAR ESP32";
   $("#connectEsp32").disabled = state.espConnected;
+}
+
+function radiationRiskLabel(telemetry) {
+  const statuses = telemetry.assessment?.statuses || {};
+  if (
+    statuses.internalDoseMsvDay?.level === "CRITICAL" ||
+    statuses.externalRadiationMsvDay?.level === "CRITICAL"
+  ) return "CRITICO";
+  if (
+    statuses.internalDoseMsvDay?.level === "ATTENTION" ||
+    statuses.externalRadiationMsvDay?.level === "ATTENTION" ||
+    statuses.radiationTransmissionPct?.level === "ATTENTION"
+  ) return "ATENCAO";
+  return "NORMAL";
+}
+
+function setText(selector, value) {
+  const element = $(selector);
+  if (element) element.textContent = value;
+}
+
+function updateIntegratedDatasetDisplays(telemetry) {
+  if (!telemetry) return;
+  const loaded = state.integratedDataset.length > 0;
+  const sourceName = state.integratedDatasetSource?.split("/").at(-1) || "indisponível";
+  const radiationRisk = radiationRiskLabel(telemetry);
+  const externalPressureHpa = telemetry.externalPressurePa == null
+    ? null
+    : telemetry.externalPressurePa / 100;
+  const temperatureRange = telemetry.externalTemperatureMinC == null
+    ? nullableFormat(telemetry.externalTemperatureC, 1, " °C")
+    : `${nullableFormat(telemetry.externalTemperatureC, 1, " °C")} ` +
+      `(${nullableFormat(telemetry.externalTemperatureMinC, 0)} / ` +
+      `${nullableFormat(telemetry.externalTemperatureMaxC, 0)} °C)`;
+  const sourceSummary = telemetry.sourcePlantGrowth
+    ? "NASA OSDR/GeneLab + referências lunares, RadLab, ECLSS e APH"
+    : "Cenário conceitual sem grupo integrado específico";
+
+  setText(
+    "#datasetLoadStatus",
+    loaded
+      ? `${state.integratedDataset.length} REGISTROS / ${sourceName}`
+      : `FALHA NO DATASET / ${state.integratedDatasetError?.message || "SEM DADOS"}`,
+  );
+  setText("#environmentDatasetStatus", loaded ? "DATASET LOCAL CARREGADO" : "FALLBACK DO CORE");
+  setText(
+    "#environmentRecordLabel",
+    telemetry.integratedRecordId
+      ? `REGISTRO ${telemetry.integratedRecordId} / DIA ${telemetry.integratedMissionDay}`
+      : "SEM REGISTRO PARA ESTE AMBIENTE",
+  );
+  setText(
+    "#environmentEvidenceClass",
+    titleCaseLabel(telemetry.evidenceClass || "cenário conceitual"),
+  );
+  setText(
+    "#environmentLimitations",
+    telemetry.dataLimitations ||
+      "Este ambiente usa parâmetros conceituais e não possui grupo específico no dataset integrado.",
+  );
+
+  setText("#thermalCycleValue", titleCaseLabel(telemetry.thermalCyclePhase));
+  setText("#dustIndexValue", nullableFormat(telemetry.dustIndex, 2));
+  if (telemetry.gravityG != null) {
+    setText("#gravityValue", nullableFormat(telemetry.gravityG, 3, " g"));
+  }
+  if (telemetry.externalTemperatureC != null) {
+    setText("#externalTempValue", temperatureRange);
+  }
+  if (telemetry.externalRadiationMsvDay != null) {
+    setText(
+      "#radiationValue",
+      nullableFormat(telemetry.externalRadiationMsvDay, 3, " mSv/d"),
+    );
+  }
+  if (externalPressureHpa != null) {
+    setText("#externalPressureValue", nullableFormat(externalPressureHpa, 9, " hPa"));
+  }
+  setText("#externalRadiationValue", nullableFormat(telemetry.externalRadiationMsvDay, 3, " mSv/d"));
+  setText("#internalDoseValue", nullableFormat(telemetry.internalDoseMsvDay, 3, " mSv/d"));
+  setText("#shieldingEfficiencyValue", nullableFormat(telemetry.shieldingEfficiencyPct, 0, "%"));
+  setText("#radiationTransmissionValue", nullableFormat(telemetry.radiationTransmissionPct, 0, "%"));
+  setText("#radiationRiskValue", radiationRisk);
+  setText("#closedAtmosphereValue", telemetry.closedAtmosphereStatus || "CONTROLADA / MODELADA");
+  setText(
+    "#waterTransportValue",
+    `${nullableFormat(telemetry.waterTransportIndex, 2)} / ` +
+      `${nullableFormat(telemetry.nutrientTransportIndex, 2)}`,
+  );
+  setText("#reducedConvectionValue", nullableFormat(telemetry.reducedConvectionIndex, 2));
+  setText(
+    "#metabolismStressValue",
+    nullableFormat(telemetry.radiationMetabolismStressIndex, 3),
+  );
+  setText(
+    "#dustImpactValue",
+    `${nullableFormat(telemetry.dustIndex, 2)} / ${nullableFormat(telemetry.dustImpactPct, 1, "%")}`,
+  );
+  setText(
+    "#growthComparisonValue",
+    `${nullableFormat(telemetry.growthActualMm, 2)} / ` +
+      `${nullableFormat(telemetry.growthPredictedMm, 2, " mm")}`,
+  );
+  setText("#earthControlValue", nullableFormat(telemetry.growthVsPredictedPct, 1, "%"));
+  setText("#evidenceGroupValue", telemetry.integratedGroup || "SEM GRUPO INTEGRADO");
+  setText("#evidenceValidationValue", telemetry.analogueValidation || "Cenário conceitual");
+  setText("#evidenceOrganismValue", telemetry.organism || currentCrop().scientific);
+  setText("#evidenceSourceValue", sourceSummary);
+
+  setText("#hudGravity", nullableFormat(telemetry.gravityG, 3, " g"));
+  setText("#hudRadiation", nullableFormat(telemetry.externalRadiationMsvDay, 2));
+  setText("#hudInternalDose", nullableFormat(telemetry.internalDoseMsvDay, 2));
+  setText("#hudPressure", nullableFormat(telemetry.pressure == null ? null : telemetry.pressure / 10, 1, " kPa"));
+  setText("#hudOxygen", nullableFormat(telemetry.oxygenPct, 2, "%"));
+  setText("#hudCo2", nullableFormat(telemetry.co2Ppm, 0, " ppm"));
+  setText("#hudDust", nullableFormat(telemetry.dustIndex, 2));
+  setText(
+    "#hudGrowth",
+    `${nullableFormat(telemetry.growthActualMm, 1)} / ${nullableFormat(telemetry.growthPredictedMm, 1)}`,
+  );
+
+  setText("#envGravityValue", nullableFormat(telemetry.gravityG, 3, " g"));
+  setText("#envExternalPressureValue", nullableFormat(externalPressureHpa, 9, " hPa"));
+  setText("#envExternalTempValue", temperatureRange);
+  setText("#envThermalCycleValue", titleCaseLabel(telemetry.thermalCyclePhase));
+  setText("#envDustValue", nullableFormat(telemetry.dustIndex, 3));
+  setText("#envDustImpactValue", nullableFormat(telemetry.dustImpactPct, 2, "%"));
+  setText("#envExternalRadiationValue", nullableFormat(telemetry.externalRadiationMsvDay, 4, " mSv/d"));
+  setText("#envInternalDoseValue", nullableFormat(telemetry.internalDoseMsvDay, 4, " mSv/d"));
+  setText("#envShieldingValue", nullableFormat(telemetry.shieldingEfficiencyPct, 0, "%"));
+  setText("#envTransmissionValue", nullableFormat(telemetry.radiationTransmissionPct, 0, "%"));
+  setText("#envRadiationRiskValue", radiationRisk);
+  setText("#envShieldingModelValue", titleCaseLabel(telemetry.shieldingModel));
+  setText("#envOxygenValue", nullableFormat(telemetry.oxygenPct, 2, "%"));
+  setText("#envCo2Value", nullableFormat(telemetry.co2Ppm, 0, " ppm"));
+  setText("#envInternalPressureValue", nullableFormat(telemetry.pressure == null ? null : telemetry.pressure / 10, 1, " kPa"));
+  setText("#envHumidityValue", nullableFormat(telemetry.humidity, 1, "%"));
+  setText("#envAtmosphereStatusValue", telemetry.closedAtmosphereStatus || "MODELADA");
+  setText("#envHabitatControlValue", telemetry.habitatControlStatus || "CORE FÍSICO");
+  setText(
+    "#envTransportValue",
+    `${nullableFormat(telemetry.waterTransportIndex, 3)} / ` +
+      `${nullableFormat(telemetry.nutrientTransportIndex, 3)}`,
+  );
+  setText("#envConvectionValue", nullableFormat(telemetry.reducedConvectionIndex, 2));
+  setText("#envMetabolismValue", nullableFormat(telemetry.radiationMetabolismStressIndex, 3));
+  setText("#envGrowthValue", nullableFormat(telemetry.growthVsPredictedPct, 2, "%"));
+  setText("#envGrowthStageValue", titleCaseLabel(telemetry.growthStageIntegrated));
+  setText("#envOrganismValue", telemetry.organism || currentCrop().scientific);
+  setText("#envConditionGroupValue", telemetry.integratedGroup || "SEM GRUPO");
+  setText("#envValidationValue", telemetry.analogueValidation || "Cenário conceitual");
+  setText("#envSourceValue", sourceSummary);
+
+  const plantScene = $("#plantHologram");
+  const highRadiation = radiationRisk !== "NORMAL";
+  const highDust = finiteNumber(telemetry.dustIndex, 0) > 0.45;
+  const critical = telemetry.assessment?.risk === "CRITICO";
+  plantScene?.classList.toggle("radiation-high", highRadiation);
+  plantScene?.classList.toggle("dust-high", highDust);
+  plantScene?.classList.toggle("critical-risk", critical);
+  $("#activeAlert")?.classList.toggle("critical-risk", critical);
+  elements.aiDrawer?.classList.toggle("critical-risk", critical);
 }
 
 function updateTelemetry(force = false) {
@@ -973,7 +1336,11 @@ function updateTelemetry(force = false) {
   $("#controlAvailabilityValue").textContent =
     `${telemetry.assessment.availableMetrics} / ${telemetry.assessment.totalMetrics}`;
   $("#controlSourceLabel").textContent =
-    telemetry.source === "ESP32" ? "Pacote ESP32" : "Modelo fisico";
+    telemetry.source === "ESP32"
+      ? "Pacote ESP32 + dataset"
+      : telemetry.integratedRecordId
+        ? "Dataset integrado + core"
+        : "Modelo fisico";
   $("#controlWaterRecoveryValue").textContent =
     nullableFormat(telemetry.waterRecoveredPct, 1, "%");
   const actionCount = telemetry.assessment.recommendations.filter(
@@ -989,16 +1356,12 @@ function updateTelemetry(force = false) {
   $("#moduleHarvestValue").textContent =
     `${formatNumber(Math.max(0, currentCrop().cycle - state.day), 1)} dias`;
   $("#moduleSourceStatus").textContent = telemetry.source === "ESP32" ? "ESP32" : "MODELO";
+  updateIntegratedDatasetDisplays(telemetry);
 
-  const rootConcern = telemetry.soilMoisture != null && telemetry.soilMoisture < 40;
-  $("#alertTitle").textContent = rootConcern
-    ? "Zona radicular abaixo do guardrail"
-    : telemetry.assessment.risk === "NORMAL"
-      ? "Habitat dentro dos guardrails"
-      : "Desvio ambiental detectado";
-  $("#alertText").textContent = rootConcern
-    ? "A Luna recomenda um pulso curto com nova leitura antes de repetir a irrigacao."
-    : `Risco ${telemetry.assessment.risk}; ${telemetry.assessment.availableMetrics}/${telemetry.assessment.totalMetrics} variaveis avaliadas.`;
+  const priority = telemetry.assessment.recommendations[0];
+  $("#alertTitle").textContent = priority?.title || "Habitat dentro dos guardrails";
+  $("#alertText").textContent = priority?.description ||
+    `Risco ${telemetry.assessment.risk}; ${telemetry.assessment.availableMetrics}/${telemetry.assessment.totalMetrics} variaveis avaliadas.`;
   if (!state.lunaRecommendation) refreshLunaRecommendation(true);
   else updateAiDiagnostics();
 }
@@ -1037,6 +1400,7 @@ function advanceModels(deltaDays) {
 }
 
 function resetHabitatSimulation(targetDay = state.day) {
+  state.integratedSyncedRecordId = null;
   state.habitat = core.createHabitatState({
     environmentId: state.environment,
     elapsedHours: 0,
@@ -1050,6 +1414,7 @@ function resetHabitatSimulation(targetDay = state.day) {
     advanceModels(stepDays);
     remainingDays -= stepDays;
   }
+  syncHabitatFromIntegratedDataset(targetDay, true);
 }
 
 function renderCropCards(filter = "all") {
@@ -1204,7 +1569,9 @@ function updateSimulationUI(options = {}) {
 
   const progress = state.telemetry.growth;
   const apolloGrowth = isApollo17Mode(crop) ? apollo17GrowthAt(state.day) : null;
-  const actualDelta = (state.biologicalFactor - 1) * 100;
+  const actualDelta = state.telemetry.growthVsPredictedPct == null
+    ? (state.biologicalFactor - 1) * 100
+    : state.telemetry.growthVsPredictedPct - 100;
   $("#growthDelta").textContent = actualDelta == null
     ? "N/D"
     : `${actualDelta >= 0 ? "+" : ""}${formatNumber(actualDelta)}%`;
@@ -1216,9 +1583,13 @@ function updateSimulationUI(options = {}) {
     : Math.max(progress / 100, Math.pow(clamp(state.day / crop.cycle, 0, 1), 0.72));
   state.plantRenderer?.setGrowth(visualGrowth, crop.id, state.day, {
     validated: isApollo17Mode(crop),
-    stress: isApollo17Mode(crop)
-      ? apollo17Protocol.stressIndexDay20 * clamp(state.day / crop.cycle, 0, 1)
-      : 8,
+    stress: Math.max(
+      isApollo17Mode(crop)
+        ? apollo17Protocol.stressIndexDay20 * clamp(state.day / crop.cycle, 0, 1)
+        : 8,
+      finiteNumber(state.telemetry.radiationMetabolismStressIndex, 0) * 100,
+      Math.max(0, 90 - finiteNumber(state.telemetry.growthVsPredictedPct, 100)),
+    ),
     hydration: state.telemetry.soilMoisture ?? 60,
   });
 
@@ -1274,6 +1645,7 @@ function setSimulationDay(day) {
     advanceModels(deltaDays);
   }
   state.day = nextDay;
+  syncHabitatFromIntegratedDataset(nextDay);
   updateSimulationUI();
 }
 
@@ -1287,6 +1659,7 @@ function simulationFrame(timestamp) {
   const deltaDays = deltaSeconds * SIMULATION_DAYS_PER_SECOND * state.simulationSpeed;
   state.day += deltaDays;
   advanceModels(deltaDays);
+  syncHabitatFromIntegratedDataset(state.day);
 
   if (state.day >= currentCrop().cycle) {
     state.day = currentCrop().cycle;
@@ -1578,7 +1951,7 @@ function aiAssessment() {
     actions: assessment.recommendations.filter((item) => item.status !== "monitoring").length,
     reasons: Object.entries(assessment.statuses)
       .filter(([, status]) => status.level !== "NORMAL" && status.level !== "UNAVAILABLE")
-      .map(([metric]) => `${metric} fora do guardrail`),
+      .map(([metric, status]) => `${status.guardrail?.label || metric} fora do guardrail`),
   };
 }
 
@@ -1594,6 +1967,14 @@ function formatRecommendationValue(metric, value) {
     ppfd: " umol/m2/s",
     pressure: " hPa",
     co2Ppm: " ppm",
+    oxygenPct: "%",
+    externalRadiationMsvDay: " mSv/d",
+    internalDoseMsvDay: " mSv/d",
+    radiationTransmissionPct: "%",
+    dustIndex: "",
+    waterTransportIndex: "",
+    nutrientTransportIndex: "",
+    growthVsPredictedPct: "%",
   };
   if (value == null || !Number.isFinite(Number(value))) return "N/D";
   const digits = metric === "pressure" ? 0 : 1;
@@ -1611,7 +1992,7 @@ function resetLunaControlState() {
 
 function buildLunaRecommendation() {
   const assessment = core.assessTelemetry(
-    activeTelemetrySource(),
+    state.telemetry,
     currentAgronomicContext(),
   );
   const alreadyApplied = new Set(state.appliedRecommendationIds);
@@ -1668,7 +2049,9 @@ function renderLunaRecommendation() {
       ? "CALCULAR PRÓXIMA AÇÃO"
       : state.telemetryMode === "hardware"
         ? "ENVIAR AO ESP32"
-        : "APLICAR AO HABITAT";
+        : recommendation.action
+          ? "APLICAR AO HABITAT"
+          : "REGISTRAR ORIENTAÇÃO";
 }
 
 function refreshLunaRecommendation(force = false) {
@@ -2171,7 +2554,11 @@ function lunaResponse(intent) {
   const reasonSummary = assessment.reasons.length
     ? assessment.reasons.join(", ")
     : "variaveis disponiveis dentro dos guardrails";
-  const sourceLabel = telemetry.source === "ESP32" ? "telemetria ESP32" : "modelo fisico";
+  const sourceLabel = telemetry.source === "ESP32"
+    ? "telemetria ESP32 combinada ao contexto integrado"
+    : telemetry.integratedRecordId
+      ? "dataset integrado e modelo físico"
+      : "modelo físico";
 
   const responses = {
     diagnosis:
@@ -2251,6 +2638,22 @@ function createMissionReport() {
     "co2Ppm",
     "oxygenPct",
     "radiationMsvDay",
+    "externalRadiationMsvDay",
+    "internalDoseMsvDay",
+    "radiationTransmissionPct",
+    "shieldingEfficiencyPct",
+    "dustIndex",
+    "dustImpactPct",
+    "waterTransportIndex",
+    "nutrientTransportIndex",
+    "reducedConvectionIndex",
+    "radiationMetabolismStressIndex",
+    "growthActualMm",
+    "growthPredictedMm",
+    "growthVsPredictedPct",
+    "growthStageIntegrated",
+    "integratedRecordId",
+    "integratedGroup",
     "ph",
     "ec",
     "vpd",
@@ -2279,6 +2682,9 @@ function createMissionReport() {
       coreVersion: core.VERSION,
       growthModel: apollo17Protocol.id,
       substrateSample: state.substrateId === "APOLLO_17" ? "70051" : state.substrateId,
+      integratedDatasetSource: state.integratedDatasetSource,
+      integratedRecordId: state.telemetry.integratedRecordId,
+      integratedGroup: state.telemetry.integratedGroup,
     },
     biology: {
       environmentalFactor: state.biologicalFactor,
@@ -2447,7 +2853,7 @@ function setupDigitalTwins() {
 }
 
 function setupEvents() {
-  $$(".nav-item[data-view]").forEach((button) => {
+  $$(".nav-item[data-view], .top-nav-item[data-view]").forEach((button) => {
     button.addEventListener("click", () => switchView(button.dataset.view));
   });
 
@@ -2620,9 +3026,10 @@ function setupEvents() {
   });
 }
 
-function initialize() {
+async function initialize() {
   setupStarfield();
   loadArchive();
+  await loadIntegratedDataset();
   resetHabitatSimulation(state.day);
   setupDigitalTwins();
   setupPlanetInteraction();
@@ -2638,7 +3045,7 @@ function initialize() {
   renderMissionClock();
   const urlParameters = new URLSearchParams(window.location.search);
   const requestedView = urlParameters.get("view");
-  if (["overview", "cultivation", "control", "reports", "research"].includes(requestedView)) {
+  if (["overview", "cultivation", "environments", "control", "reports"].includes(requestedView)) {
     switchView(requestedView);
   }
   if (urlParameters.get("ai") === "open") {
@@ -2666,6 +3073,17 @@ function initialize() {
     drawSuccessChart();
     drawMissionChart();
   }, 120);
+
+  addLog(
+    state.integratedDataset.length ? "success" : "critical",
+    "INTEGRATED DATASET",
+    state.integratedDataset.length
+      ? `${state.integratedDataset.length} registros carregados de ${state.integratedDatasetSource}.`
+      : `Falha ao carregar o dataset integrado: ${state.integratedDatasetError?.message || "erro desconhecido"}.`,
+  );
 }
 
-initialize();
+initialize().catch((error) => {
+  console.error("SpaceFarm initialization failed.", error);
+  setText("#datasetLoadStatus", `FALHA NA INICIALIZAÇÃO / ${error.message}`);
+});
